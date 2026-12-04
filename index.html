@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeskDusk — Claude Code and Codex usage as a landscape</title>
+<meta name="description" content="Free desktop widget and menu bar app for macOS and Windows that shows your Claude Code and Codex usage limits as a landscape.">
+<link rel="canonical" href="https://jakelim17.github.io/deskdusk/">
+<link rel="alternate" hreflang="en" href="https://jakelim17.github.io/deskdusk/">
+<link rel="alternate" hreflang="ko" href="https://jakelim17.github.io/deskdusk/ko/">
+<link rel="alternate" hreflang="x-default" href="https://jakelim17.github.io/deskdusk/">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DeskDusk">
+<meta property="og:title" content="DeskDusk — Claude Code and Codex usage as a landscape">
+<meta property="og:description" content="Free desktop widget and menu bar app for macOS and Windows that shows your Claude Code and Codex usage limits as a landscape.">
+<meta property="og:url" content="https://jakelim17.github.io/deskdusk/">
+<meta property="og:image" content="https://jakelim17.github.io/deskdusk/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DeskDusk — Claude Code and Codex usage as a landscape">
+<meta name="twitter:description" content="Free desktop widget and menu bar app for macOS and Windows that shows your Claude Code and Codex usage limits as a landscape.">
+<meta name="twitter:image" content="https://jakelim17.github.io/deskdusk/assets/og.jpg">
+<meta name="theme-color" content="#14122a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "DeskDusk", "description": "Free desktop widget and menu bar app for macOS and Windows that shows your Claude Code and Codex usage limits as a landscape.", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows", "softwareVersion": "1.0.2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/JakeLim17/deskdusk/releases/latest", "url": "https://jakelim17.github.io/deskdusk/", "image": "https://jakelim17.github.io/deskdusk/assets/og.jpg", "license": "https://opensource.org/licenses/MIT", "inLanguage": ["en", "ko"], "author": {"@type": "Organization", "name": "ChronoCode"}}</script>
+<style>
+:root{--bg:#14122a;--bg2:#1d1a3a;--ink:#f3efff;--mut:#b9b3d6;--line:rgba(255,255,255,.14);--warm:#ffb38a;--mint:#6fe3b8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Segoe UI","Malgun Gothic",sans-serif;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--warm)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:var(--ink);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:7px}
+.lang{font-size:.95rem}
+.hero{padding:34px 0 10px;text-align:center}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.2;margin:0 0 16px;letter-spacing:-.01em;background:linear-gradient(90deg,#ffe1b8,#ff9d8a 55%,#b8a3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(1.02rem,2.4vw,1.25rem);color:var(--mut);max-width:44em;margin:0 auto 24px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:1.02rem}
+.btn.pri{background:linear-gradient(90deg,#ffb38a,#ff8f8f);color:#2a1433}
+.btn.sec{border:1px solid var(--line);color:var(--ink)}
+.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.free{color:var(--mut);font-size:.92rem;margin:8px 0 26px}
+.frame{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);background:#000}
+.frame video,.frame img,figure img{display:block;width:100%;height:auto}
+section{padding:54px 0 0}
+h2{font-size:clamp(1.35rem,3.2vw,1.8rem);margin:0 0 18px}
+table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th{width:38%;font-weight:600;color:var(--warm)}
+ul.feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+ul.feats li{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+ul.feats h3{margin:0 0 6px;font-size:1.05rem;color:var(--mint)}
+ul.feats p{margin:0;color:var(--mut);font-size:.97rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+figure{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figcaption{padding:10px 14px;color:var(--mut);font-size:.92rem}
+.note{color:var(--mut);font-size:.9rem;margin-top:10px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.box p{margin:0 0 10px}.box p:last-child{margin:0}
+footer{padding:54px 0 40px;color:var(--mut);font-size:.9rem;text-align:center}
+@media (prefers-reduced-motion:reduce){video{display:none}.frame .still{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="https://jakelim17.github.io/deskdusk/"><img src="assets/icon.png" alt="" width="30" height="30">DeskDusk</a>
+<a class="lang" href="ko/" lang="ko" hreflang="ko">한국어</a>
+</header>
+<main>
+<div class="hero">
+<h1>Your Claude Code and Codex usage, as a landscape</h1>
+<p class="lead">The fuller your limits get, the later the day becomes. The faster you burn tokens, the rougher the weather. One glance tells you where you stand.</p>
+<div class="cta"><a class="btn pri" href="https://github.com/JakeLim17/deskdusk/releases/latest">Download for macOS and Windows</a><a class="btn sec" href="https://github.com/JakeLim17/deskdusk">View on GitHub</a></div>
+<p class="free">Free and open source (MIT) · macOS (Apple Silicon and Intel) · Windows (x64)</p>
+<div class="frame">
+<video autoplay muted loop playsinline poster="assets/poster.jpg" width="1280" height="800" aria-label="How the scene changes"><source src="assets/demo.mp4" type="video/mp4"></video>
+<img class="still" src="assets/dashboard-en.jpg" alt="Dashboard" width="1600" height="1000" style="display:none">
+</div>
+</div>
+<section><h2>How the scene changes</h2><table><tr><th scope="row">Limit used, 0% → 100%</th><td>Early morning → Midday → Late afternoon → Dusk → Night</td></tr><tr><th scope="row">Burn rate, slow → fast</th><td>Calm → Clear → Cloudy → Rain, snow, dust, or storm</td></tr></table></section>
+<section><h2>What you get</h2><ul class="feats"><li><h3>Dashboard</h3><p>5-hour and weekly limits, reset times, tokens today, the last 7 days, per-project usage, and an API-price estimate.</p></li><li><h3>Desktop widgets</h3><p>Small windows that float above your work or sit on the desktop. Three shapes, as many as you like.</p></li><li><h3>Menu bar and tray</h3><p>“Claude 62% · Codex 27%” in the macOS menu bar; a number icon in the Windows tray.</p></li><li><h3>11 scenes</h3><p>City, sea, cherry blossom, lake, neon, palace, observatory, and four workspaces. Four kinds of weather.</p></li><li><h3>Alerts and updates</h3><p>Optional notifications at 80% and 95%, and automatic updates with signature checks.</p></li><li><h3>Korean and English</h3><p>Switch in Settings.</p></li></ul></section>
+<section><h2>Screens</h2>
+<div class="grid2">
+<figure><img src="assets/dashboard-en.jpg" alt="Dashboard" width="1600" height="1000" loading="lazy"><figcaption>Dashboard</figcaption></figure>
+<figure><img src="assets/dashboard-night-en.jpg" alt="Near the limit" width="1600" height="1000" loading="lazy"><figcaption>Near the limit</figcaption></figure>
+<figure><img src="assets/widget-scene-en.jpg" alt="Desktop widget" width="880" height="550" loading="lazy"><figcaption>Desktop widget</figcaption></figure>
+<figure><img src="assets/widget-strip-en.jpg" alt="Number strip widget" width="920" height="184" loading="lazy"><figcaption>Number strip widget</figcaption></figure>
+</div><p class="note">Screens show sample numbers and project names.</p></section>
+<section><h2>Private by default</h2><div class="box"><p>DeskDusk reads the log files Claude Code and Codex already write on your computer. There is no account and no sign-in, and your usage is never sent anywhere. The only network request by default is a once-a-day update check to GitHub, which you can turn off.</p><p>Claude limits come from Claude Code’s own status line after a one-click connection. An optional feature can fetch per-model limits using your Claude Code login, but it may conflict with Anthropic’s terms, so it is off by default and only turns on after you read and accept a warning.</p></div></section>
+<section><h2>Install</h2><div class="box"><p>macOS: open the dmg, drag DeskDusk into Applications, and open it from there. The app is signed and notarized by Apple.</p><p>Windows: run the setup file. It is not code-signed, so choose “More info → Run anyway” if SmartScreen warns you.</p></div>
+<div class="cta" style="margin-top:22px"><a class="btn pri" href="https://github.com/JakeLim17/deskdusk/releases/latest">Download for macOS and Windows</a></div></section>
+</main>
+<footer><p>A personal project by ChronoCode. Not affiliated with Anthropic or OpenAI. Claude and Codex are trademarks of their respective owners.</p><p><a href="https://github.com/JakeLim17/deskdusk">GitHub</a> · <a href="https://github.com/JakeLim17/deskdusk/blob/main/LICENSE">MIT License</a></p></footer>
+</div>
+</body>
+</html>

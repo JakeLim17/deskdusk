@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeskDusk(데스크 더스크) — Claude Code·Codex 사용량을 풍경으로</title>
+<meta name="description" content="Claude Code와 Codex 사용 한도를 풍경으로 보여 주는 맥·윈도우용 무료 바탕화면 위젯과 메뉴바 앱. 한도가 찰수록 해가 집니다.">
+<link rel="canonical" href="https://jakelim17.github.io/deskdusk/ko/">
+<link rel="alternate" hreflang="en" href="https://jakelim17.github.io/deskdusk/">
+<link rel="alternate" hreflang="ko" href="https://jakelim17.github.io/deskdusk/ko/">
+<link rel="alternate" hreflang="x-default" href="https://jakelim17.github.io/deskdusk/">
+<link rel="icon" type="image/png" href="../assets/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DeskDusk">
+<meta property="og:title" content="DeskDusk(데스크 더스크) — Claude Code·Codex 사용량을 풍경으로">
+<meta property="og:description" content="Claude Code와 Codex 사용 한도를 풍경으로 보여 주는 맥·윈도우용 무료 바탕화면 위젯과 메뉴바 앱. 한도가 찰수록 해가 집니다.">
+<meta property="og:url" content="https://jakelim17.github.io/deskdusk/ko/">
+<meta property="og:image" content="https://jakelim17.github.io/deskdusk/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DeskDusk(데스크 더스크) — Claude Code·Codex 사용량을 풍경으로">
+<meta name="twitter:description" content="Claude Code와 Codex 사용 한도를 풍경으로 보여 주는 맥·윈도우용 무료 바탕화면 위젯과 메뉴바 앱. 한도가 찰수록 해가 집니다.">
+<meta name="twitter:image" content="https://jakelim17.github.io/deskdusk/assets/og.jpg">
+<meta name="theme-color" content="#14122a">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "DeskDusk", "description": "Claude Code와 Codex 사용 한도를 풍경으로 보여 주는 맥·윈도우용 무료 바탕화면 위젯과 메뉴바 앱. 한도가 찰수록 해가 집니다.", "applicationCategory": "DeveloperApplication", "operatingSystem": "macOS, Windows", "softwareVersion": "1.0.2", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/JakeLim17/deskdusk/releases/latest", "url": "https://jakelim17.github.io/deskdusk/ko/", "image": "https://jakelim17.github.io/deskdusk/assets/og.jpg", "license": "https://opensource.org/licenses/MIT", "inLanguage": ["en", "ko"], "author": {"@type": "Organization", "name": "ChronoCode"}}</script>
+<style>
+:root{--bg:#14122a;--bg2:#1d1a3a;--ink:#f3efff;--mut:#b9b3d6;--line:rgba(255,255,255,.14);--warm:#ffb38a;--mint:#6fe3b8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Segoe UI","Malgun Gothic",sans-serif;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
+a{color:var(--warm)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem;color:var(--ink);text-decoration:none}
+.brand img{width:30px;height:30px;border-radius:7px}
+.lang{font-size:.95rem}
+.hero{padding:34px 0 10px;text-align:center}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.2;margin:0 0 16px;letter-spacing:-.01em;background:linear-gradient(90deg,#ffe1b8,#ff9d8a 55%,#b8a3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(1.02rem,2.4vw,1.25rem);color:var(--mut);max-width:44em;margin:0 auto 24px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.btn{display:inline-block;padding:13px 22px;border-radius:999px;font-weight:700;text-decoration:none;font-size:1.02rem}
+.btn.pri{background:linear-gradient(90deg,#ffb38a,#ff8f8f);color:#2a1433}
+.btn.sec{border:1px solid var(--line);color:var(--ink)}
+.btn:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.free{color:var(--mut);font-size:.92rem;margin:8px 0 26px}
+.frame{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.45);background:#000}
+.frame video,.frame img,figure img{display:block;width:100%;height:auto}
+section{padding:54px 0 0}
+h2{font-size:clamp(1.35rem,3.2vw,1.8rem);margin:0 0 18px}
+table{width:100%;border-collapse:collapse;background:var(--bg2);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child th,tr:last-child td{border-bottom:0}
+th{width:38%;font-weight:600;color:var(--warm)}
+ul.feats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+ul.feats li{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+ul.feats h3{margin:0 0 6px;font-size:1.05rem;color:var(--mint)}
+ul.feats p{margin:0;color:var(--mut);font-size:.97rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+figure{margin:0;background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+figcaption{padding:10px 14px;color:var(--mut);font-size:.92rem}
+.note{color:var(--mut);font-size:.9rem;margin-top:10px}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.box p{margin:0 0 10px}.box p:last-child{margin:0}
+footer{padding:54px 0 40px;color:var(--mut);font-size:.9rem;text-align:center}
+@media (prefers-reduced-motion:reduce){video{display:none}.frame .still{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<a class="brand" href="https://jakelim17.github.io/deskdusk/ko/"><img src="../assets/icon.png" alt="" width="30" height="30">DeskDusk</a>
+<a class="lang" href="../" lang="en" hreflang="en">English</a>
+</header>
+<main>
+<div class="hero">
+<h1>Claude Code와 Codex 사용량을 풍경으로</h1>
+<p class="lead">한도가 찰수록 해가 지고, 빨리 태울수록 날씨가 거칠어집니다. 숫자를 읽지 않아도 곁눈으로 상태를 알 수 있습니다.</p>
+<div class="cta"><a class="btn pri" href="https://github.com/JakeLim17/deskdusk/releases/latest">맥·윈도우용 내려받기</a><a class="btn sec" href="https://github.com/JakeLim17/deskdusk">GitHub에서 보기</a></div>
+<p class="free">무료 오픈 소스(MIT) · 맥(Apple Silicon, 인텔) · 윈도우(x64)</p>
+<div class="frame">
+<video autoplay muted loop playsinline poster="../assets/poster.jpg" width="1280" height="800" aria-label="풍경이 변하는 규칙"><source src="../assets/demo.mp4" type="video/mp4"></video>
+<img class="still" src="../assets/dashboard-ko.jpg" alt="대시보드" width="1600" height="1000" style="display:none">
+</div>
+</div>
+<section><h2>풍경이 변하는 규칙</h2><table><tr><th scope="row">한도 사용률 0% → 100%</th><td>이른 아침 → 한낮 → 늦은 오후 → 노을 → 밤</td></tr><tr><th scope="row">태우는 속도 느림 → 빠름</th><td>고요 → 맑음 → 구름 → 비·눈·황사·뇌우</td></tr></table></section>
+<section><h2>들어 있는 것</h2><ul class="feats"><li><h3>대시보드</h3><p>5시간·주간 한도와 초기화 시각, 오늘 토큰, 최근 7일, 프로젝트별 사용량, API 환산 비용.</p></li><li><h3>바탕화면 위젯</h3><p>작업 창 위에 띄우거나 바탕화면에 깔아 두는 작은 창. 모양 세 가지, 여러 개.</p></li><li><h3>메뉴바와 트레이</h3><p>맥 메뉴바에 「Claude 62% · Codex 27%」, 윈도우 트레이에는 숫자 아이콘.</p></li><li><h3>풍경 11종</h3><p>도시, 바다, 벚꽃, 호수, 네온, 궁궐, 첨성대, 직업별 작업 공간 네 가지. 날씨 네 가지.</p></li><li><h3>알림과 업데이트</h3><p>80%·95% 한도 알림(선택), 서명을 확인하는 자동 업데이트.</p></li><li><h3>한국어와 영어</h3><p>설정에서 바꿉니다.</p></li></ul></section>
+<section><h2>화면</h2>
+<div class="grid2">
+<figure><img src="../assets/dashboard-ko.jpg" alt="대시보드" width="1600" height="1000" loading="lazy"><figcaption>대시보드</figcaption></figure>
+<figure><img src="../assets/dashboard-night-ko.jpg" alt="한도가 거의 찼을 때" width="1600" height="1000" loading="lazy"><figcaption>한도가 거의 찼을 때</figcaption></figure>
+<figure><img src="../assets/widget-scene-ko.jpg" alt="바탕화면 위젯" width="880" height="550" loading="lazy"><figcaption>바탕화면 위젯</figcaption></figure>
+<figure><img src="../assets/widget-strip-ko.jpg" alt="숫자 띠 위젯" width="920" height="184" loading="lazy"><figcaption>숫자 띠 위젯</figcaption></figure>
+</div><p class="note">화면의 숫자와 프로젝트 이름은 예시 값입니다.</p></section>
+<section><h2>기본은 이 컴퓨터 안에서만</h2><div class="box"><p>DeskDusk는 Claude Code와 Codex가 이 컴퓨터에 남기는 기록 파일을 읽습니다. 계정도 로그인도 없고, 사용량을 어디로도 보내지 않습니다. 기본 설정에서 인터넷으로 나가는 것은 하루 한 번 GitHub에 새 판을 확인하는 요청뿐이고 끌 수 있습니다.</p><p>Claude 한도는 버튼 한 번으로 연결하면 Claude Code의 상태줄 값에서 받습니다. 모델별 한도까지 받는 선택 기능은 Claude Code 로그인 정보를 쓰기 때문에 Anthropic 약관과 어긋날 수 있어, 기본은 꺼져 있고 경고를 읽고 동의해야 켜집니다.</p></div></section>
+<section><h2>설치</h2><div class="box"><p>맥: dmg를 열어 DeskDusk를 응용 프로그램으로 끌어 놓고 거기서 실행합니다. Apple 서명과 공증을 받았습니다.</p><p>윈도우: 설치 파일을 실행합니다. 코드 서명이 없어 SmartScreen 경고가 나오면 「추가 정보 → 실행」을 누릅니다.</p></div>
+<div class="cta" style="margin-top:22px"><a class="btn pri" href="https://github.com/JakeLim17/deskdusk/releases/latest">맥·윈도우용 내려받기</a></div></section>
+</main>
+<footer><p>ChronoCode의 개인 프로젝트입니다. Anthropic, OpenAI와 관계가 없습니다. Claude와 Codex는 각 소유자의 상표입니다.</p><p><a href="https://github.com/JakeLim17/deskdusk">GitHub</a> · <a href="https://github.com/JakeLim17/deskdusk/blob/main/LICENSE">MIT License</a></p></footer>
+</div>
+</body>
+</html>

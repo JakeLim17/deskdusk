@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jakelim17.github.io/deskdusk/sitemap.xml
