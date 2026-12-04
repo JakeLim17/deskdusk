@@ -5,8 +5,6 @@ const DAYS = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '�
 const PROVIDERS = [
   { key: 'claude', name: 'Claude', color: '#ffa37d', source: 'Claude Code' },
   { key: 'codex', name: 'Codex', color: '#6fe3b8', source: 'Codex CLI' },
-  { key: 'gemini', name: 'Gemini', color: '#8fc0ff', source: 'Gemini CLI', unsupported: true },
-  { key: 'grok', name: 'Grok', color: '#d7d3e8', source: 'Grok CLI', unsupported: true },
 ];
 let latest = null;
 // 화면에 남길 서비스. null이면 아직 고른 적이 없는 상태로, 이 컴퓨터에서 기록이 발견된 서비스만 보여준다.
@@ -23,8 +21,6 @@ function mockUsage() {
     generated_at: now,
     claude: { found: true, plan: 'max', primary: { used_percent: 62, window_minutes: 300, resets_at: now + 6480 }, secondary: { used_percent: 41, window_minutes: 10080, resets_at: now + 266400 }, limits_observed_at: now - 60, cost_today: 352.4, today: { input: 31e6, cache_read: 720e6, cache_write: 40e6, output: 1.9e6 } },
     codex: { found: true, plan: 'pro', primary: null, secondary: { used_percent: 27, window_minutes: 10080, resets_at: now + 198000 }, limits_observed_at: now - 900, cost_today: 13.7, today: { input: 25.8e6, cache_read: 202e6, cache_write: 0, output: 1e6 } },
-    gemini: { found: false, plan: null, primary: null, secondary: null, limits_observed_at: null, today: { input: 0, cache_read: 0, cache_write: 0, output: 0 } },
-    grok: { found: false, plan: null, primary: null, secondary: null, limits_observed_at: null, today: { input: 0, cache_read: 0, cache_write: 0, output: 0 } },
     daily: Array.from({ length: 7 }, (_, k) => {
       const c = [310, 1150, 270, 1060, 0, 40, 880][k] * 1e6, x = [32, 34, 0, 16, 0, 5, 228][k] * 1e6;
       return { start: now - (now % 86400) - (6 - k) * 86400, claude: c, codex: x, cost_claude: c * 4e-7, cost_codex: x * 6e-8 };
@@ -133,7 +129,8 @@ function renderProviders(data) {
     const head = `<div class="row"><span class="name"><span class="sw" style="background:${p.color}"></span>${p.name}${tag ? ` <span class="tag">${tag}</span>` : ''}</span><span class="mut sm">${d.found ? (d.limits_source === 'direct' ? T('서버에서 직접') : p.source) : ''}</span></div>`;
     let body = '';
     if (!d.found) {
-      body = `<div class="mut sm" style="margin-top:.4em">${T('{0}를 설치하면 여기에 표시돼요.', p.source)}</div>`;
+      body = `<div class="mut sm wrapok" style="margin-top:.4em">${T('{0}를 쓰면 여기에 표시돼요. 설정 폴더를 옮겨 쓰신다면 기록 폴더를 직접 골라 주세요.', p.source)}</div>`
+        + (invoke ? `<div style="margin-top:.45em"><button class="pill pick-dir" data-k="${p.key}" style="font-size:.85em;padding:.2em .8em">${T('기록 폴더 고르기')}</button></div>` : '');
     } else if (p.unsupported) {
       body = `<div class="mut sm" style="margin-top:.4em">${T('{0} 사용량은 아직 읽지 못해요.', p.name)}</div>`;
     } else {
@@ -296,8 +293,6 @@ function renderSources(data) {
       : data.claude.primary || data.claude.secondary ? T('상태줄 · {0}', when(data.claude.limits_observed_at)) : T('상태줄 값 없음')],
     [T('Codex 토큰'), data.codex.found ? logs : T('기록 없음')],
     [T('Codex 한도'), data.codex.primary || data.codex.secondary ? T('세션 기록 · {0}', when(data.codex.limits_observed_at)) : T('값 없음')],
-    ['Gemini', data.gemini.found ? T('지원 준비 중') : T('설치 안 됨')],
-    ['Grok', data.grok && data.grok.found ? T('지원 준비 중') : T('설치 안 됨')],
     [T('소진 예측'), T('지금까지 평균 속도로 추정')],
     [T('작업 중 세션'), T('최근 3분 안에 기록된 세션 수')],
     [T('API 환산 비용'), T('구독료 아님 · API 정가 기준 · 요금표 {0}', data.pricing_as_of || '–')],
@@ -370,7 +365,7 @@ function renderPreview() {
 let connectStatus = null;
 async function loadConnect() {
   try {
-    connectStatus = invoke ? await invoke('get_connect_status') : { claude_logs: true, codex_logs: true, claude_limits: 'not_connected', claude_limits_seen: false, node: true };
+    connectStatus = invoke ? await invoke('get_connect_status') : { claude_logs: true, codex_logs: true, claude_limits: 'not_connected', claude_limits_seen: false, node: true, claude_dir: '~/.claude/projects', codex_dir: '~/.codex/sessions', claude_custom: false, codex_custom: false };
   } catch (e) {
     connectStatus = null;
   }
@@ -394,6 +389,10 @@ function renderConnect(message) {
     row(st.codex_logs ? 'ok' : '', T('Codex 토큰과 한도'), st.codex_logs ? T('준비 없이 읽어요. Codex가 남긴 세션 기록에서 가져와요.') : T('Codex를 쓰면 여기에 표시돼요.')),
     limRow,
   ].join('');
+  // 기록 폴더: 읽고 있는 위치와 직접 고르기·기본으로 되돌리기
+  const dirRow = (key, name, dir, custom, found) => `<div class="row sm" style="gap:.5em;justify-content:flex-start;flex-wrap:wrap;margin-top:.35em"><span style="min-width:3.6em">${name}</span><span class="mut wrapok" style="flex:1;min-width:8em">${esc(dir || '')}${found ? '' : ' · ' + esc(T('찾지 못함'))}</span>`
+    + (invoke ? `<button class="pill pick-dir" data-k="${key}" style="font-size:.85em;padding:.15em .7em">${T('고르기')}</button>` + (custom ? `<button class="pill reset-dir" data-k="${key}" style="font-size:.85em;padding:.15em .7em">${T('기본으로')}</button>` : '') : '') + '</div>';
+  $('cn-dirs').innerHTML = `<div class="sm" style="font-weight:600">${T('기록 폴더')}</div>` + dirRow('claude', 'Claude', st.claude_dir, st.claude_custom, st.claude_logs) + dirRow('codex', 'Codex', st.codex_dir, st.codex_custom, st.codex_logs);
   const btn = $('cn-btn');
   const can = lim === 'connected' || (lim === 'not_connected' && st.node);
   btn.style.display = can ? '' : 'none';
@@ -645,6 +644,23 @@ $('pv-real').addEventListener('click', () => setPreview(false));
 $('src-open').addEventListener('click', () => setSources(true));
 $('cn-open').addEventListener('click', () => setConnect(true));
 $('cn-btn').addEventListener('click', toggleClaudeConnect);
+// 기록 폴더 직접 고르기와 기본으로 되돌리기(사용 한도 카드와 연결 상태 화면의 단추)
+document.addEventListener('click', async (e) => {
+  const pick = e.target.closest('.pick-dir'), reset = e.target.closest('.reset-dir');
+  const b = pick || reset;
+  if (!b || !invoke) return;
+  b.disabled = true;
+  let msg = '';
+  try {
+    connectStatus = await invoke(pick ? 'pick_log_dir' : 'reset_log_dir', { kind: b.dataset.k });
+    msg = reset ? T('기본 위치로 되돌렸어요.') : '';
+  } catch (err) {
+    msg = T(String(err));
+  }
+  b.disabled = false;
+  renderConnect(msg);
+  refresh();
+});
 // 선택 기능: 정확한 Claude 한도 가져오기(기본 꺼짐). 약관 위험 경고에 「이해했어요」를 체크해야 켤 수 있다. 앱에서만 보인다.
 if (invoke && !WIDGET) {
   const box = $('direct-on'), ack = $('direct-ack');

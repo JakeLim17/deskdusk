@@ -307,7 +307,7 @@ button.pill[aria-expanded="true"]{background:rgba(255,255,255,.26)}
     <div class="set">빨리 태울 때의 날씨</div>
     <span class="seg" id="weathers" role="group" aria-label="날씨"><button data-w="auto">계절 따라</button><button data-w="rain">비</button><button data-w="snow">눈</button><button data-w="dust">황사</button><button data-w="storm">뇌우</button></span>
     <div class="set">표시할 서비스</div>
-    <span class="seg" id="filter" role="group" aria-label="표시할 서비스(여러 개 선택)"><button data-p="claude">Claude</button><button data-p="codex">Codex</button><button data-p="gemini">Gemini</button><button data-p="grok">Grok</button></span>
+    <span class="seg" id="filter" role="group" aria-label="표시할 서비스(여러 개 선택)"><button data-p="claude">Claude</button><button data-p="codex">Codex</button></span>
     <div class="set">표시할 카드</div>
     <div class="checks" id="cards">
       <label><input type="checkbox" data-c="clock">시계</label><label><input type="checkbox" data-c="scene">지금 풍경</label>
@@ -401,6 +401,7 @@ button.pill[aria-expanded="true"]{background:rgba(255,255,255,.26)}
     <div class="cn" id="cn-list"></div>
     <div class="row" style="margin-top:.8em;justify-content:flex-start;align-items:center;gap:.7em"><button class="pill" id="cn-btn" style="display:none"></button><span class="sm mut wrapok" id="cn-msg"></span></div>
     <div class="mut sm wrapok" style="margin-top:.7em" id="cn-help"></div>
+    <div id="cn-dirs" style="margin-top:.9em;border-top:1px solid rgba(255,255,255,.15);padding-top:.7em"></div>
     <div id="direct-opts" style="display:none;margin-top:.9em;border-top:1px solid rgba(255,255,255,.15);padding-top:.8em">
       <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="direct-on">정확한 Claude 한도 가져오기</label></div>
       <div class="sm wrapok" style="margin-top:.4em;padding:.5em .6em;border-radius:.5em;background:rgba(226,114,91,.25);border:1px solid rgba(255,190,110,.45)">주의: 이 기능은 이 컴퓨터의 Claude Code 로그인 토큰으로 Anthropic 서버에 직접 물어요. Claude Code 공식 문서는 다른 개발자의 앱이 Claude 로그인 정보나 세션 토큰을 다루는 것을 허용하지 않고, Anthropic이 사전 통보 없이 계정에 조치할 수 있다고 적고 있어요. 위험을 이해하고 본인 책임으로 쓸 때만 켜세요.</div>

@@ -27,8 +27,8 @@ Screenshots use sample numbers and project names.
 
 Get it from the [releases page](../../releases/latest).
 
-- **macOS (Apple Silicon and Intel)**: open `DeskDusk-1.0.1-universal.dmg`, drag DeskDusk into Applications, and open it from there (running it straight from the dmg shows a reminder). The file is notarized by Apple, so it opens right away.
-- **Windows (x64)**: run `DeskDusk_1.0.1_x64-setup.exe`. It is not code-signed, so if SmartScreen warns you, choose "More info → Run anyway". It was installed and run on a clean Windows install, but has not been tested much on PCs with real usage.
+- **macOS (Apple Silicon and Intel)**: open `DeskDusk-1.0.2-universal.dmg`, drag DeskDusk into Applications, and open it from there (running it straight from the dmg shows a reminder). The file is notarized by Apple, so it opens right away.
+- **Windows (x64)**: run `DeskDusk_1.0.2_x64-setup.exe`. It is not code-signed, so if SmartScreen warns you, choose "More info → Run anyway". It was installed and run on a clean Windows install, but has not been tested much on PCs with real usage.
 
 On first launch one widget floats above your windows; use the menu bar (tray on Windows) icon to open the dashboard and toggle widgets.
 
@@ -100,7 +100,6 @@ By default, only local logs on this computer. No credentials (keychain or auth f
 | Claude tokens | session logs in `~/.claude/projects/` |
 | Claude limits | the Claude Code status line (needs the bridge below) |
 | Codex tokens and limits | session logs in `~/.codex/sessions/` |
-| Gemini, Grok | not supported yet (only shows whether they are installed) |
 
 Limit values read from local logs are from **the last time you used each tool**, so they can be stale. The app shows how old they are.
 
@@ -175,7 +174,8 @@ Serve the `src` folder with any static server to see the UI with sample data. Ad
 ## Known limitations
 
 - The Windows installer is built and smoke-tested on GitHub's Windows runner (`.github/workflows/windows-build.yml`): it installs, starts, and shows the widget and tray icon. It has not been tested much on PCs with real usage.
-- Gemini CLI and Grok CLI are not supported yet.
+- Only Claude Code and Codex are supported.
+- Logs are read from the default folders (`~/.claude`, `~/.codex`). If you moved a config folder, choose it under Settings → Connections → Log folders. Usage from other computers, the web apps, or WSL is not counted.
 - The first read can take a few seconds (about 4 seconds for 2.6 GB of logs from the last 7 days). After that only new lines are read.
 - "Active sessions" counts log files written in the last 3 minutes, which can differ from what is really running.
 - The pace estimate is a simple average and misses when your usage pattern changes.
@@ -188,7 +188,7 @@ Tauri 2 with the official notification plugin (`tauri-plugin-notification`), `se
 
 Many good tools solve the same problem: [CodexBar](https://github.com/steipete/CodexBar), [OpenUsage](https://github.com/robinebers/openusage), [ccusage](https://github.com/ryoppippi/ccusage), and for ambience [Token Lounge](https://github.com/pyungjae9492/token-lounge-releases). DeskDusk focuses on one idea: usage changes the scenery.
 
-A personal project, not affiliated with Anthropic, OpenAI, Google, or xAI. Claude, Codex, Gemini, and Grok are trademarks of their respective owners.
+A personal project, not affiliated with Anthropic or OpenAI. Claude and Codex are trademarks of their respective owners.
 
 ## License
 

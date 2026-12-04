@@ -1,6 +1,6 @@
 [package]
 name = "deskdusk"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2021"
 
 [lib]
@@ -18,3 +18,4 @@ chrono = "0.4"
 dirs = "5"
 tauri-plugin-notification = "2"
 tauri-plugin-updater = "2"
+tauri-plugin-dialog = "2"

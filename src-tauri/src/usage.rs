@@ -112,9 +112,6 @@ pub struct Usage {
     pub generated_at: i64,
     pub codex: Provider,
     pub claude: Provider,
-    pub gemini: Provider,
-    /// 아직 읽지 못한다. 설치 여부만 알린다.
-    pub grok: Provider,
     /// 최근 60분의 분당 토큰 합계(오래된 것부터)
     pub rhythm: Vec<u64>,
     pub agents: Agents,
@@ -505,8 +502,8 @@ fn collect_at(home: &Path, now: i64, start: i64, states: &mut HashMap<PathBuf, F
     let mut acc = Acc { start, hist_start, now, rhythm: vec![0; RHYTHM_MINUTES], projects: HashMap::new(), days };
     let mut unpriced = BTreeSet::new();
 
-    let (codex, codex_active) = collect_kind(Kind::Codex, home.join(".codex").join("sessions"), &mut acc, states, &mut unpriced);
-    let (mut claude, claude_active) = collect_kind(Kind::Claude, home.join(".claude").join("projects"), &mut acc, states, &mut unpriced);
+    let (codex, codex_active) = collect_kind(Kind::Codex, crate::paths::logs_at(home, crate::paths::Tool::Codex), &mut acc, states, &mut unpriced);
+    let (mut claude, claude_active) = collect_kind(Kind::Claude, crate::paths::logs_at(home, crate::paths::Tool::Claude), &mut acc, states, &mut unpriced);
     read_claude_bridge(home, &mut claude);
     // 선택 기능(기본 꺼짐, 경고에 동의해야 켜짐): 서버에 직접 물은 값이 있으면 그것을 쓴다.
     if let Some((limits, note)) = crate::claude_api::current(home, now) {
@@ -528,8 +525,6 @@ fn collect_at(home: &Path, now: i64, start: i64, states: &mut HashMap<PathBuf, F
         generated_at: now,
         codex,
         claude,
-        gemini: Provider { found: home.join(".gemini").is_dir(), ..Default::default() },
-        grok: Provider { found: home.join(".grok").is_dir(), ..Default::default() },
         rhythm: acc.rhythm,
         agents: Agents { claude: claude_active, codex: codex_active },
         projects,
@@ -625,7 +620,7 @@ mod tests {
     fn 자료가_없으면_빈_값() {
         let h = Home::new();
         let u = run(&h, &mut HashMap::new());
-        assert!(!u.claude.found && !u.codex.found && !u.gemini.found && !u.grok.found);
+        assert!(!u.claude.found && !u.codex.found);
         assert_eq!(u.claude.today.total() + u.codex.today.total(), 0);
         assert!(u.projects.is_empty());
         assert_eq!(u.rhythm.len(), 60);

@@ -1,6 +1,7 @@
 pub mod autostart;
 pub mod claude_api;
 pub mod connect;
+pub mod paths;
 pub mod pricing;
 pub mod tray_badge;
 pub mod update;
@@ -330,6 +331,29 @@ fn set_claude_direct(on: bool) -> Result<bool, String> {
     claude_api::set_on(on)
 }
 
+/// 기록 폴더를 직접 고른다(설정 폴더를 옮겨 쓰는 경우). 폴더 고르기 창을 띄우고, 고르면 기억한 뒤 연결 상태를 돌려준다.
+/// 취소하면 지금 상태 그대로 돌려준다. 고른 폴더에 기록 폴더가 없으면 오류.
+#[tauri::command]
+async fn pick_log_dir(app: tauri::AppHandle, kind: String) -> Result<connect::Status, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let tool = paths::Tool::parse(&kind).ok_or("알 수 없는 도구예요.")?;
+    trace(&format!("pick_log_dir: {kind}"));
+    let home = usage::home();
+    let picked = app.dialog().file().set_directory(&home).blocking_pick_folder();
+    let Some(picked) = picked.and_then(|p| p.into_path().ok()) else { return Ok(connect::status()) };
+    let root = paths::normalize(tool, &picked)?;
+    paths::set_at(&home, tool, Some(&root))?;
+    Ok(connect::status())
+}
+
+/// 기록 폴더를 기본 위치로 되돌린다.
+#[tauri::command]
+fn reset_log_dir(kind: String) -> Result<connect::Status, String> {
+    let tool = paths::Tool::parse(&kind).ok_or("알 수 없는 도구예요.")?;
+    paths::set_at(&usage::home(), tool, None)?;
+    Ok(connect::status())
+}
+
 /// 바탕화면 위젯이 켜져 있는지.
 #[tauri::command]
 fn get_widget() -> bool {
@@ -444,6 +468,7 @@ fn start_ticker(app: tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let show = MenuItem::with_id(app, "show", "대시보드 열기", true, None::<&str>)?;
@@ -521,7 +546,7 @@ pub fn run() {
             tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) if window.label().starts_with(widget::LABEL_PREFIX) => widget::remember(window),
             _ => {}
         })
-        .invoke_handler(tauri::generate_handler![get_usage, set_tray_title, get_autostart, set_autostart, notify, set_menu_labels, get_connect_status, set_claude_connect, get_widget, set_widget, widget_drag, open_dashboard, add_widget, remove_widget, set_widget_opts, widget_resize, widget_menu, widget_to_primary, widget_set_top, install_place, get_update, set_update, open_release, get_claude_direct, set_claude_direct, install_update])
+        .invoke_handler(tauri::generate_handler![get_usage, set_tray_title, get_autostart, set_autostart, notify, set_menu_labels, get_connect_status, set_claude_connect, get_widget, set_widget, widget_drag, open_dashboard, add_widget, remove_widget, set_widget_opts, widget_resize, widget_menu, widget_to_primary, widget_set_top, install_place, get_update, set_update, open_release, get_claude_direct, set_claude_direct, install_update, pick_log_dir, reset_log_dir])
         .build(tauri::generate_context!())
         .expect("앱을 시작하지 못했습니다")
         .run(|app, event| {

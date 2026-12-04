@@ -27,8 +27,8 @@
 
 [릴리스 페이지](../../releases/latest)에서 받습니다.
 
-- **맥(Apple Silicon, 인텔)**: `DeskDusk-1.0.1-universal.dmg`를 열어 DeskDusk를 「응용 프로그램」으로 끌어 놓고, 응용 프로그램 폴더에서 실행합니다(dmg 안에서 바로 실행하면 안내가 뜹니다). Apple 공증을 받은 파일이라 바로 열립니다.
-- **윈도우(x64)**: `DeskDusk_1.0.1_x64-setup.exe`를 실행합니다. 서명이 없는 파일이라 처음에 SmartScreen 경고가 나오면 「추가 정보 → 실행」을 누릅니다. 깨끗한 윈도우에 설치해 실행을 확인했고, 실제 사용량이 있는 윈도우 PC에서는 충분히 확인하지 못했습니다.
+- **맥(Apple Silicon, 인텔)**: `DeskDusk-1.0.2-universal.dmg`를 열어 DeskDusk를 「응용 프로그램」으로 끌어 놓고, 응용 프로그램 폴더에서 실행합니다(dmg 안에서 바로 실행하면 안내가 뜹니다). Apple 공증을 받은 파일이라 바로 열립니다.
+- **윈도우(x64)**: `DeskDusk_1.0.2_x64-setup.exe`를 실행합니다. 서명이 없는 파일이라 처음에 SmartScreen 경고가 나오면 「추가 정보 → 실행」을 누릅니다. 깨끗한 윈도우에 설치해 실행을 확인했고, 실제 사용량이 있는 윈도우 PC에서는 충분히 확인하지 못했습니다.
 
 처음 켜면 위젯 하나가 다른 창 위에 뜨고, 메뉴바(윈도우는 트레이) 아이콘에서 대시보드와 위젯을 켜고 끕니다.
 
@@ -100,7 +100,6 @@ Claude 한도만 연결이 필요한 이유는 Claude Code가 한도 값을 기�
 | Claude 토큰 | `~/.claude/projects/` 의 세션 기록 |
 | Claude 한도 | Claude Code 상태줄 값(아래 연결 필요) |
 | Codex 토큰·한도 | `~/.codex/sessions/` 의 세션 기록 |
-| Gemini, Grok | 아직 지원하지 않음(설치 여부만 표시) |
 
 로컬 기록에서 읽은 한도 값은 각 도구를 **마지막으로 쓴 시점의 값**입니다. 그 뒤로 쓰지 않았다면 실제와 다를 수 있어, 화면에 「n분 전 기준」을 함께 보여줍니다.
 
@@ -175,7 +174,8 @@ cd src-tauri && cargo test --lib
 ## 알려진 한계
 
 - 윈도우 설치 파일은 깃허브의 윈도우 빌드 서버(`.github/workflows/windows-build.yml`)에서 만들고, 깨끗한 윈도우에 설치해 실행·위젯·트레이 아이콘을 확인합니다. 실제 사용량이 있는 윈도우 PC에서는 충분히 확인하지 못했습니다.
-- Gemini CLI와 Grok CLI는 아직 지원하지 않습니다. 선택 항목과 자리만 있습니다.
+- Claude Code와 Codex만 지원합니다.
+- 기록은 기본 폴더(`~/.claude`, `~/.codex`)에서 읽습니다. 설정 폴더를 옮겨 쓴다면 「설정 → 연결 상태 → 기록 폴더」에서 직접 고릅니다. 다른 컴퓨터, 웹 앱, WSL에서 쓴 양은 집계되지 않습니다.
 - 첫 읽기는 기록 크기에 따라 몇 초 걸릴 수 있습니다(최근 7일 기록 2.6GB에서 4초 정도). 이후에는 바뀐 부분만 읽습니다.
 - 「작업 중 세션」은 최근 3분 안에 기록이 붙은 세션 수라, 실제 실행 중인 수와 다를 수 있습니다.
 - 소진 예측은 단순 평균이라 사용 패턴이 바뀌면 빗나갑니다.
@@ -188,7 +188,7 @@ Tauri 2와 공식 알림 플러그인(`tauri-plugin-notification`), `serde`, `ch
 
 같은 문제를 푸는 좋은 도구가 많습니다: [CodexBar](https://github.com/steipete/CodexBar), [OpenUsage](https://github.com/robinebers/openusage), [ccusage](https://github.com/ryoppippi/ccusage), 분위기형으로는 [Token Lounge](https://github.com/pyungjae9492/token-lounge-releases). DeskDusk는 「사용량이 풍경을 바꾼다」는 한 가지에 집중합니다.
 
-Anthropic, OpenAI, Google, xAI와 관계없는 개인 프로젝트입니다. Claude, Codex, Gemini, Grok은 각 회사의 상표입니다.
+Anthropic, OpenAI와 관계없는 개인 프로젝트입니다. Claude와 Codex는 각 회사의 상표입니다.
 
 ## 라이선스
 

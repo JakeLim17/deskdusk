@@ -3,6 +3,7 @@
 //! 건드리는 파일은 ~/.claude/settings.json 의 statusLine 항목과 ~/.deskdusk/statusline.mjs 뿐이고,
 //! 설정 파일은 고치기 전에 항상 백업한다. 다른 상태줄을 이미 쓰고 있으면 덮어쓰지 않는다.
 
+use crate::paths::{self, Tool};
 use crate::usage;
 use serde::Serialize;
 use serde_json::{json, Value};
@@ -26,10 +27,16 @@ pub struct Status {
     pub claude_limits_seen: bool,
     /// 상태줄 스크립트를 돌릴 Node.js를 찾았는지
     pub node: bool,
+    /// 읽고 있는 기록 폴더(화면 표시용, 홈 폴더는 ~)
+    pub claude_dir: String,
+    pub codex_dir: String,
+    /// 사용자가 기록 폴더를 직접 골랐는지
+    pub claude_custom: bool,
+    pub codex_custom: bool,
 }
 
 fn settings_path(home: &Path) -> PathBuf {
-    home.join(".claude").join("settings.json")
+    paths::root_at(home, Tool::Claude).join("settings.json")
 }
 fn script_path(home: &Path) -> PathBuf {
     home.join(".deskdusk").join("statusline.mjs")
@@ -97,7 +104,7 @@ fn bridge_command(node: &Path, script: &Path) -> String {
 }
 
 pub fn status_at(home: &Path) -> Status {
-    let claude_dir = home.join(".claude").is_dir();
+    let claude_dir = paths::root_at(home, Tool::Claude).is_dir();
     let cmd = read_settings(home).ok().and_then(|v| status_command(&v).map(str::to_string));
     let claude_limits = if !claude_dir {
         "no_claude"
@@ -109,8 +116,12 @@ pub fn status_at(home: &Path) -> Status {
         }
     };
     Status {
-        claude_logs: home.join(".claude").join("projects").is_dir(),
-        codex_logs: home.join(".codex").join("sessions").is_dir(),
+        claude_logs: paths::logs_at(home, Tool::Claude).is_dir(),
+        codex_logs: paths::logs_at(home, Tool::Codex).is_dir(),
+        claude_dir: paths::display(home, &paths::logs_at(home, Tool::Claude)),
+        codex_dir: paths::display(home, &paths::logs_at(home, Tool::Codex)),
+        claude_custom: paths::chosen_at(home, Tool::Claude).is_some(),
+        codex_custom: paths::chosen_at(home, Tool::Codex).is_some(),
         claude_limits: claude_limits.to_string(),
         claude_limits_seen: home.join(".deskdusk").join("claude-limits.json").is_file(),
         node: find_node(home).is_some(),
@@ -142,7 +153,7 @@ fn save_settings(home: &Path, v: &Value) -> Result<(), String> {
 
 /// Claude 한도 연결: 스크립트를 두고 상태줄 명령으로 등록한다.
 pub fn connect_at(home: &Path, stamp: &str) -> Result<Status, String> {
-    if !home.join(".claude").is_dir() {
+    if !paths::root_at(home, Tool::Claude).is_dir() {
         return Err("Claude Code를 먼저 설치하고 한 번 실행해 주세요.".into());
     }
     let node = find_node(home).ok_or("Node.js를 찾지 못했어요. Node.js를 설치한 뒤 다시 시도해 주세요.")?;

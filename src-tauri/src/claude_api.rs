@@ -200,7 +200,7 @@ fn read_credentials(home: &Path) -> Result<String, CredError> {
         Err(CredError::NotFound) => {}
         Err(e) => return Err(e),
     }
-    std::fs::read_to_string(home.join(".claude").join(".credentials.json")).map_err(|_| CredError::NotFound)
+    std::fs::read_to_string(crate::paths::root_at(home, crate::paths::Tool::Claude).join(".credentials.json")).map_err(|_| CredError::NotFound)
 }
 
 fn cred_message(e: CredError) -> (String, i64) {
