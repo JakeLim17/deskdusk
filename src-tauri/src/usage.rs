@@ -112,6 +112,8 @@ pub struct Usage {
     pub generated_at: i64,
     pub codex: Provider,
     pub claude: Provider,
+    /// 실험 기능(기본 꺼짐): Google Antigravity. 토큰 기록은 없고 한도만 있다.
+    pub antigravity: Provider,
     /// 최근 60분의 분당 토큰 합계(오래된 것부터)
     pub rhythm: Vec<u64>,
     pub agents: Agents,
@@ -517,6 +519,21 @@ fn collect_at(home: &Path, now: i64, start: i64, states: &mut HashMap<PathBuf, F
         }
     }
 
+    // 실험 기능(기본 꺼짐): 이 컴퓨터에서 돌고 있는 Antigravity 언어 서버에 한도를 묻는다.
+    let mut antigravity = Provider::default();
+    if let Some((limits, running, note)) = crate::antigravity::current(home, now) {
+        antigravity.found = running;
+        antigravity.limits_source = Some("local".into());
+        antigravity.limits_note = note;
+        if let Some(l) = limits {
+            antigravity.plan = l.plan;
+            antigravity.primary = l.primary;
+            antigravity.secondary = l.secondary;
+            antigravity.more = l.more;
+            antigravity.limits_observed_at = Some(l.observed_at);
+        }
+    }
+
     let mut projects: Vec<ProjectUse> = acc.projects.into_values().collect();
     projects.sort_by(|a, b| b.total.cmp(&a.total));
     projects.truncate(TOP_PROJECTS);
@@ -525,6 +542,7 @@ fn collect_at(home: &Path, now: i64, start: i64, states: &mut HashMap<PathBuf, F
         generated_at: now,
         codex,
         claude,
+        antigravity,
         rhythm: acc.rhythm,
         agents: Agents { claude: claude_active, codex: codex_active },
         projects,

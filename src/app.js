@@ -5,7 +5,12 @@ const DAYS = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '�
 const PROVIDERS = [
   { key: 'claude', name: 'Claude', color: '#ffa37d', source: 'Claude Code' },
   { key: 'codex', name: 'Codex', color: '#6fe3b8', source: 'Codex CLI' },
+  // 실험 기능(기본 꺼짐). 설정에서 켜야 목록에 나온다. 토큰 기록은 없고 한도만 읽는다.
+  { key: 'antigravity', name: 'Antigravity', color: '#8fb4ff', source: 'Antigravity', experimental: true },
 ];
+// 실험 서비스는 켜져 있을 때만(Rust가 limits_source를 채워 줄 때만) 고를 수 있다.
+const available = (p) => !!p && (!p.experimental || !!(latest && latest[p.key] && latest[p.key].limits_source));
+const usable = (k) => available(PROVIDERS.find((p) => p.key === k));
 let latest = null;
 // 화면에 남길 서비스. null이면 아직 고른 적이 없는 상태로, 이 컴퓨터에서 기록이 발견된 서비스만 보여준다.
 let selected = null;
@@ -100,10 +105,12 @@ const winLabel = (w) => (w.label ? `${windowLabel(w.window_minutes)} · ${w.labe
 // 설정에서 고른 서비스만 화면에 남긴다.
 function selection() {
   // 위젯에서 서비스를 따로 골랐으면 그것을 쓴다.
-  if (WIDGET && WOPTS.services) return WOPTS.services;
-  if (selected) return selected;
-  const found = PROVIDERS.filter((p) => latest && latest[p.key] && latest[p.key].found).map((p) => p.key);
-  return found.length ? found : PROVIDERS.map((p) => p.key);
+  const pick = WIDGET && WOPTS.services ? WOPTS.services.filter(usable) : [];
+  if (pick.length) return pick;
+  const mine = selected ? selected.filter(usable) : [];
+  if (mine.length) return mine;
+  const found = PROVIDERS.filter((p) => available(p) && latest && latest[p.key] && latest[p.key].found).map((p) => p.key);
+  return found.length ? found : PROVIDERS.filter((p) => !p.experimental).map((p) => p.key);
 }
 const shown = (key) => selection().includes(key);
 
@@ -126,9 +133,12 @@ function renderProviders(data) {
   $('provs').innerHTML = PROVIDERS.filter((p) => shown(p.key)).map((p) => {
     const d = data[p.key] || {};
     const tag = !d.found ? T('미연결') : p.unsupported ? T('준비 중') : d.plan ? esc(d.plan.charAt(0).toUpperCase() + d.plan.slice(1)) : '';
-    const head = `<div class="row"><span class="name"><span class="sw" style="background:${p.color}"></span>${p.name}${tag ? ` <span class="tag">${tag}</span>` : ''}</span><span class="mut sm">${d.found ? (d.limits_source === 'direct' ? T('서버에서 직접') : p.source) : ''}</span></div>`;
+    const srcText = p.experimental ? T('실험 기능') : d.found ? (d.limits_source === 'direct' ? T('서버에서 직접') : p.source) : '';
+    const head = `<div class="row"><span class="name"><span class="sw" style="background:${p.color}"></span>${p.name}${tag ? ` <span class="tag">${tag}</span>` : ''}</span><span class="mut sm">${srcText}</span></div>`;
     let body = '';
-    if (!d.found) {
+    if (!d.found && p.experimental) {
+      body = `<div class="mut sm wrapok" style="margin-top:.4em">${esc(T(d.limits_note || 'Antigravity 앱이나 IDE를 열면 한도가 보여요.'))}</div>`;
+    } else if (!d.found) {
       body = `<div class="mut sm wrapok" style="margin-top:.4em">${T('{0}를 쓰면 여기에 표시돼요. 설정 폴더를 옮겨 쓰신다면 기록 폴더를 직접 골라 주세요.', p.source)}</div>`
         + (invoke ? `<div style="margin-top:.45em"><button class="pill pick-dir" data-k="${p.key}" style="font-size:.85em;padding:.2em .8em">${T('기록 폴더 고르기')}</button></div>` : '');
     } else if (p.unsupported) {
@@ -145,9 +155,13 @@ function renderProviders(data) {
           <div class="row sm mut"><span>${left}</span><span>${expired || !known ? '' : fmtWhen(w.resets_at)}</span></div>`;
       }).join('');
       const today = d.today ? d.today.input + d.today.cache_read + d.today.cache_write + d.today.output : 0;
-      if (!wins.length) {
+      if (!wins.length && p.experimental) {
+        body = `<div class="mut sm wrapok" style="margin-top:.4em">${T('한도 값이 아직 없어요.')}</div>`;
+      } else if (!wins.length) {
         const hint = p.key === 'claude' ? ` <span class="wrapok">${T('설정의 「연결 상태」에서 연결할 수 있어요.')}</span>` : '';
         body = `<div class="mut sm wrapok" style="margin-top:.4em">${T('한도 값이 아직 없어요. 오늘 {0} 토큰', fmtTokens(today))}${hint}</div>`;
+      } else if (d.limits_observed_at && p.experimental) {
+        body += `<div class="mut sm" style="margin-top:.35em">${T('{0} 기준', fmtAgo(now - d.limits_observed_at))}</div>`;
       } else if (d.limits_observed_at) {
         body += `<div class="mut sm" style="margin-top:.35em">${T('{0} 기준 · 오늘 {1} 토큰', fmtAgo(now - d.limits_observed_at), fmtTokens(today))}</div>`;
       }
@@ -293,6 +307,9 @@ function renderSources(data) {
       : data.claude.primary || data.claude.secondary ? T('상태줄 · {0}', when(data.claude.limits_observed_at)) : T('상태줄 값 없음')],
     [T('Codex 토큰'), data.codex.found ? logs : T('기록 없음')],
     [T('Codex 한도'), data.codex.primary || data.codex.secondary ? T('세션 기록 · {0}', when(data.codex.limits_observed_at)) : T('값 없음')],
+    ...(data.antigravity && data.antigravity.limits_source
+      ? [[T('Antigravity 한도'), data.antigravity.primary || data.antigravity.secondary ? T('이 컴퓨터의 Antigravity 앱 · {0}', when(data.antigravity.limits_observed_at)) : T('값 없음')]]
+      : []),
     [T('소진 예측'), T('지금까지 평균 속도로 추정')],
     [T('작업 중 세션'), T('최근 3분 안에 기록된 세션 수')],
     [T('API 환산 비용'), T('구독료 아님 · API 정가 기준 · 요금표 {0}', data.pricing_as_of || '–')],
@@ -684,18 +701,43 @@ if (invoke && !WIDGET) {
   });
   sync();
 }
+// 실험 기능: Antigravity 한도 읽기(기본 꺼짐). 이 컴퓨터 안의 Antigravity 언어 서버에만 묻는다. 앱에서만 보인다.
+if (invoke && !WIDGET) {
+  const box = $('ag-on');
+  $('ag-opts').style.display = '';
+  invoke('get_antigravity').then((on) => { box.checked = !!on; }).catch(() => {});
+  box.addEventListener('change', async () => {
+    const want = box.checked;
+    box.disabled = true;
+    try {
+      box.checked = !!(await invoke('set_antigravity', { on: want }));
+      // 고른 서비스 목록을 저장해 둔 사람도 켜자마자 보이게 목록에 넣는다.
+      if (box.checked && selected && !selected.includes('antigravity')) {
+        selected = [...selected, 'antigravity'];
+        try { localStorage.setItem('tw-filter', JSON.stringify(selected)); } catch (e) {}
+      }
+      $('ag-msg').textContent = box.checked ? T('켰어요. Antigravity를 열어 두면 1분 안에 한도가 보여요.') : T('껐어요.');
+      refresh();
+    } catch (e) {
+      box.checked = !want;
+      $('ag-msg').textContent = String(e);
+    }
+    box.disabled = false;
+  });
+}
 $('pv-l').addEventListener('input', renderPreview);
 $('pv-r').addEventListener('input', renderPreview);
 function paintFilter() {
   document.querySelectorAll('#filter button').forEach((x) => {
     const on = shown(x.dataset.p);
+    x.hidden = !usable(x.dataset.p);
     x.classList.toggle('on', on);
     x.setAttribute('aria-pressed', String(on));
   });
 }
 // 서비스를 하나씩 켜고 끈다. 마지막 하나는 끌 수 없다.
 function toggleProvider(key) {
-  if (!PROVIDERS.some((p) => p.key === key)) return;
+  if (!usable(key)) return;
   const cur = selection();
   const next = cur.includes(key) ? cur.filter((k) => k !== key) : PROVIDERS.map((p) => p.key).filter((k) => k === key || cur.includes(k));
   if (!next.length) return;
@@ -841,7 +883,7 @@ const WIDGET_ITEMS = [['clock', '시계'], ['scene', '풍경 글자'], ['bars', 
 const WIDGET_SIZES = { scene: [440, 275], strip: [460, 92], frame: [440, 275] };
 function widgetMenuSpec() {
   const themes = [...document.querySelectorAll('#themes button')].map((b) => [b.dataset.th, b.textContent]);
-  const svc = PROVIDERS.filter((p) => !p.unsupported);
+  const svc = PROVIDERS.filter((p) => !p.unsupported && available(p));
   return [
     { id: 'open', label: T('대시보드 열기') },
     { sep: true },

@@ -92,6 +92,16 @@
     '켜면 이 컴퓨터에 저장된 Claude Code 로그인 정보로 Anthropic 서버에 한도를 10분마다 물어요. 켜면 macOS가 「security」라는 이름으로 키체인 접근을 물어요. Mac 암호를 넣고 「항상 허용」을 눌러 주세요. 터미널에서 Claude Code(claude)에 한 번 로그인돼 있어야 해요. 로그인 정보는 요청에만 쓰고 저장하지 않아요. 터미널 Claude Code에 로그인된 계정의 값이 나와요. 기본은 꺼짐이에요.':
       'When on, DeskDusk asks Anthropic for your limits every 10 minutes using the Claude Code login stored on this computer. macOS will ask for keychain access under the name "security"; enter your Mac password and choose "Always Allow". You need to have signed in to Claude Code (claude) in a terminal once. The login is used only for that request and is never stored. Values are for the account signed in to terminal Claude Code. Off by default.',
     '켰어요. 곧 새 값으로 바뀌어요.': 'On. Values will update shortly.', '껐어요.': 'Off.',
+    // Antigravity(실험 기능)
+    '실험 기능': 'experimental',
+    'Antigravity 앱이나 IDE를 열면 한도가 보여요.': 'Open the Antigravity app or IDE to see its limits.',
+    'Antigravity가 꺼져 있어 마지막으로 받은 값이에요.': 'Antigravity is closed, so these are the last values read.',
+    'Antigravity는 찾았지만 한도를 읽지 못했어요. Antigravity가 바뀌었을 수 있어요(실험 기능).': 'Found Antigravity but could not read its limits. Antigravity may have changed (experimental).',
+    '한도 값이 아직 없어요.': 'No limit values yet.', '{0} 기준': 'as of {0}',
+    'Antigravity 한도': 'Antigravity limits', '이 컴퓨터의 Antigravity 앱 · {0}': 'Antigravity app on this computer · {0}',
+    'Antigravity 한도 읽기 (실험)': 'Read Antigravity limits (experimental)',
+    '켜면 이 컴퓨터에서 실행 중인 Google Antigravity 앱·IDE에 남은 한도를 1분마다 물어요. 이 컴퓨터 밖으로는 아무것도 보내지 않고, 접속 토큰은 그 자리에서만 쓰고 저장하지 않아요. 공식으로 공개된 방법이 아니라서 Antigravity가 업데이트되면 안 될 수 있어요. 기본은 꺼짐이에요.': 'When on, DeskDusk asks the Google Antigravity app or IDE running on this computer for its remaining limits once a minute. Nothing leaves this computer, and the access token is used only for that request and never stored. This is not an officially documented method, so it may stop working after an Antigravity update. Off by default.',
+    '켰어요. Antigravity를 열어 두면 1분 안에 한도가 보여요.': 'On. With Antigravity open, limits appear within a minute.',
     '로그인이 만료됐어요. Claude Code를 한 번 실행하면 다시 받아 와요.': 'Login expired. Run Claude Code once to refresh it.',
     '로그인이 만료됐거나 권한이 없어요. Claude Code를 한 번 실행해 주세요.': 'Login expired or access was denied. Run Claude Code once.',
     '서버가 잠시 요청을 막았어요. 30분 뒤 다시 물어요.': 'The server is rate limiting requests. Will retry in 30 minutes.',

@@ -1,3 +1,4 @@
+pub mod antigravity;
 pub mod autostart;
 pub mod claude_api;
 pub mod connect;
@@ -331,6 +332,19 @@ fn set_claude_direct(on: bool) -> Result<bool, String> {
     claude_api::set_on(on)
 }
 
+/// 실험 기능 「Antigravity 한도 읽기」가 켜져 있는지.
+#[tauri::command]
+fn get_antigravity() -> bool {
+    antigravity::is_on()
+}
+
+/// 실험 기능을 켜거나 끈다. 이 컴퓨터 안의 Antigravity 언어 서버에만 묻는다.
+#[tauri::command]
+fn set_antigravity(on: bool) -> Result<bool, String> {
+    trace(&format!("set_antigravity: {on}"));
+    antigravity::set_on(on)
+}
+
 /// 기록 폴더를 직접 고른다(설정 폴더를 옮겨 쓰는 경우). 폴더 고르기 창을 띄우고, 고르면 기억한 뒤 연결 상태를 돌려준다.
 /// 취소하면 지금 상태 그대로 돌려준다. 고른 폴더에 기록 폴더가 없으면 오류.
 #[tauri::command]
@@ -546,7 +560,7 @@ pub fn run() {
             tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) if window.label().starts_with(widget::LABEL_PREFIX) => widget::remember(window),
             _ => {}
         })
-        .invoke_handler(tauri::generate_handler![get_usage, set_tray_title, get_autostart, set_autostart, notify, set_menu_labels, get_connect_status, set_claude_connect, get_widget, set_widget, widget_drag, open_dashboard, add_widget, remove_widget, set_widget_opts, widget_resize, widget_menu, widget_to_primary, widget_set_top, install_place, get_update, set_update, open_release, get_claude_direct, set_claude_direct, install_update, pick_log_dir, reset_log_dir])
+        .invoke_handler(tauri::generate_handler![get_usage, set_tray_title, get_autostart, set_autostart, notify, set_menu_labels, get_connect_status, set_claude_connect, get_widget, set_widget, widget_drag, open_dashboard, add_widget, remove_widget, set_widget_opts, widget_resize, widget_menu, widget_to_primary, widget_set_top, install_place, get_update, set_update, open_release, get_claude_direct, set_claude_direct, get_antigravity, set_antigravity, install_update, pick_log_dir, reset_log_dir])
         .build(tauri::generate_context!())
         .expect("앱을 시작하지 못했습니다")
         .run(|app, event| {

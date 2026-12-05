@@ -307,7 +307,7 @@ button.pill[aria-expanded="true"]{background:rgba(255,255,255,.26)}
     <div class="set">빨리 태울 때의 날씨</div>
     <span class="seg" id="weathers" role="group" aria-label="날씨"><button data-w="auto">계절 따라</button><button data-w="rain">비</button><button data-w="snow">눈</button><button data-w="dust">황사</button><button data-w="storm">뇌우</button></span>
     <div class="set">표시할 서비스</div>
-    <span class="seg" id="filter" role="group" aria-label="표시할 서비스(여러 개 선택)"><button data-p="claude">Claude</button><button data-p="codex">Codex</button></span>
+    <span class="seg" id="filter" role="group" aria-label="표시할 서비스(여러 개 선택)"><button data-p="claude">Claude</button><button data-p="codex">Codex</button><button data-p="antigravity" hidden>Antigravity</button></span>
     <div class="set">표시할 카드</div>
     <div class="checks" id="cards">
       <label><input type="checkbox" data-c="clock">시계</label><label><input type="checkbox" data-c="scene">지금 풍경</label>
@@ -408,6 +408,11 @@ button.pill[aria-expanded="true"]{background:rgba(255,255,255,.26)}
       <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="direct-ack">위 내용을 이해했어요</label></div>
       <div class="mut sm wrapok" style="margin-top:.4em">켜면 Fable 같은 모델별 한도까지 10분마다 받아 와요. macOS가 「security」라는 이름으로 키체인 접근을 물으면 Mac 암호를 넣고 「항상 허용」을 눌러 주세요. 터미널에서 Claude Code(claude)에 한 번 로그인돼 있어야 해요. 로그인 정보는 요청에만 쓰고 저장하지 않아요. 기본은 꺼짐이에요.</div>
       <div class="sm wrapok" style="margin-top:.3em;color:#ffd9a8" id="direct-msg"></div>
+    </div>
+    <div id="ag-opts" style="display:none;margin-top:.9em;border-top:1px solid rgba(255,255,255,.15);padding-top:.8em">
+      <div class="checks" style="grid-template-columns:1fr"><label><input type="checkbox" id="ag-on">Antigravity 한도 읽기 (실험)</label></div>
+      <div class="mut sm wrapok" style="margin-top:.4em">켜면 이 컴퓨터에서 실행 중인 Google Antigravity 앱·IDE에 남은 한도를 1분마다 물어요. 이 컴퓨터 밖으로는 아무것도 보내지 않고, 접속 토큰은 그 자리에서만 쓰고 저장하지 않아요. 공식으로 공개된 방법이 아니라서 Antigravity가 업데이트되면 안 될 수 있어요. 기본은 꺼짐이에요.</div>
+      <div class="sm wrapok" style="margin-top:.3em;color:#ffd9a8" id="ag-msg"></div>
     </div>
   </div>
 
