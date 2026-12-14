@@ -212,12 +212,13 @@ fn cred_message(e: CredError) -> (String, i64) {
 }
 
 /// 서버에 묻는다. 토큰이 명령줄에 드러나지 않도록 curl 설정을 표준 입력으로 넘긴다.
+/// `-q`(맨 앞)로 사용자의 curl 기본 설정을 읽지 않게 하고, https만 쓰며 다른 주소로 따라가지 않는다.
 fn request(token: &str) -> Result<(u16, String), String> {
     if token.contains('"') || token.contains('\n') {
         return Err("로그인 정보 형식이 올바르지 않아요.".into());
     }
     let mut cmd = Command::new("curl");
-    cmd.args(["-sS", "--max-time", "12", "-w", "\n%{http_code}", "-K", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
+    cmd.args(["-q", "-sS", "--max-time", "12", "--proto", "=https", "--max-redirs", "0", "-w", "\n%{http_code}", "-K", "-"]).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;

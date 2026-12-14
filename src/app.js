@@ -5,6 +5,8 @@ const DAYS = EN ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['일', '�
 const PROVIDERS = [
   { key: 'claude', name: 'Claude', color: '#ffa37d', source: 'Claude Code' },
   { key: 'codex', name: 'Codex', color: '#6fe3b8', source: 'Codex CLI' },
+  // Antigravity는 한도를 파일에 남기지 않아 토큰만 보여 준다. 기록 폴더는 고를 수 없다(기본 위치만 읽는다).
+  { key: 'antigravity', name: 'Antigravity', color: '#8ab4ff', source: 'Antigravity', noLimits: true, noPick: true },
 ];
 let latest = null;
 // 화면에 남길 서비스. null이면 아직 고른 적이 없는 상태로, 이 컴퓨터에서 기록이 발견된 서비스만 보여준다.
@@ -22,16 +24,18 @@ function mockUsage() {
     claude: { found: true, plan: 'max', primary: { used_percent: 62, window_minutes: 300, resets_at: now + 6480 }, secondary: { used_percent: 41, window_minutes: 10080, resets_at: now + 266400 }, limits_observed_at: now - 60, cost_today: 352.4, today: { input: 31e6, cache_read: 720e6, cache_write: 40e6, output: 1.9e6 } },
     codex: { found: true, plan: 'pro', primary: null, secondary: { used_percent: 27, window_minutes: 10080, resets_at: now + 198000 }, limits_observed_at: now - 900, cost_today: 13.7, today: { input: 25.8e6, cache_read: 202e6, cache_write: 0, output: 1e6 } },
     daily: Array.from({ length: 7 }, (_, k) => {
-      const c = [310, 1150, 270, 1060, 0, 40, 880][k] * 1e6, x = [32, 34, 0, 16, 0, 5, 228][k] * 1e6;
-      return { start: now - (now % 86400) - (6 - k) * 86400, claude: c, codex: x, cost_claude: c * 4e-7, cost_codex: x * 6e-8 };
+      const c = [310, 1150, 270, 1060, 0, 40, 880][k] * 1e6, x = [32, 34, 0, 16, 0, 5, 228][k] * 1e6, a = [0, 12, 40, 8, 0, 22, 64][k] * 1e6;
+      return { start: now - (now % 86400) - (6 - k) * 86400, claude: c, codex: x, antigravity: a, cost_claude: c * 4e-7, cost_codex: x * 6e-8, cost_antigravity: 0 };
     }),
     unpriced: ['gpt-6-astra'],
     pricing_as_of: '2026-11-10',
     rhythm,
-    agents: { claude: 2, codex: 1 },
+    agents: { claude: 2, codex: 1, antigravity: 0 },
+    // Antigravity는 한도 없이 토큰만 있는 모습을 보여 준다.
+    antigravity: { found: true, today: { input: 9e6, cache_read: 54e6, cache_write: 0, output: 1e6 }, cost_today: 0 },
     projects: [
       { name: 'sketchPad', total: 520e6, cache: 505e6, claude: 520e6, codex: 0 },
-      { name: 'YogaFlow', total: 310e6, cache: 300e6, claude: 120e6, codex: 190e6 },
+      { name: 'YogaFlow', total: 374e6, cache: 354e6, claude: 120e6, codex: 190e6, antigravity: 64e6 },
       { name: 'DeskDusk', total: 150e6, cache: 142e6, claude: 150e6, codex: 0 },
     ],
   };
@@ -126,11 +130,11 @@ function renderProviders(data) {
   $('provs').innerHTML = PROVIDERS.filter((p) => shown(p.key)).map((p) => {
     const d = data[p.key] || {};
     const tag = !d.found ? T('미연결') : p.unsupported ? T('준비 중') : d.plan ? esc(d.plan.charAt(0).toUpperCase() + d.plan.slice(1)) : '';
-    const head = `<div class="row"><span class="name"><span class="sw" style="background:${p.color}"></span>${p.name}${tag ? ` <span class="tag">${tag}</span>` : ''}</span><span class="mut sm">${d.found ? (d.limits_source === 'direct' ? T('서버에서 직접') : p.source) : ''}</span></div>`;
+    const head = `<div class="row"><span class="name"><span class="sw" style="background:${p.color}"></span>${p.name}${tag ? ` <span class="tag">${tag}</span>` : ''}</span><span class="mut sm">${d.found ? (d.limits_source === 'direct' ? T('서버에서 직접') : d.limits_source === 'local' && [d.primary, d.secondary, ...(d.more || [])].some(Boolean) ? T('앱에서 직접') : p.source) : ''}</span></div>`;
     let body = '';
     if (!d.found) {
-      body = `<div class="mut sm wrapok" style="margin-top:.4em">${T('{0}를 쓰면 여기에 표시돼요. 설정 폴더를 옮겨 쓰신다면 기록 폴더를 직접 골라 주세요.', p.source)}</div>`
-        + (invoke ? `<div style="margin-top:.45em"><button class="pill pick-dir" data-k="${p.key}" style="font-size:.85em;padding:.2em .8em">${T('기록 폴더 고르기')}</button></div>` : '');
+      body = `<div class="mut sm wrapok" style="margin-top:.4em">${p.noPick ? T('{0}를 쓰면 여기에 표시돼요.', p.source) : T('{0}를 쓰면 여기에 표시돼요. 설정 폴더를 옮겨 쓰신다면 기록 폴더를 직접 골라 주세요.', p.source)}</div>`
+        + (invoke && !p.noPick ? `<div style="margin-top:.45em"><button class="pill pick-dir" data-k="${p.key}" style="font-size:.85em;padding:.2em .8em">${T('기록 폴더 고르기')}</button></div>` : '');
     } else if (p.unsupported) {
       body = `<div class="mut sm" style="margin-top:.4em">${T('{0} 사용량은 아직 읽지 못해요.', p.name)}</div>`;
     } else {
@@ -145,11 +149,17 @@ function renderProviders(data) {
           <div class="row sm mut"><span>${left}</span><span>${expired || !known ? '' : fmtWhen(w.resets_at)}</span></div>`;
       }).join('');
       const today = d.today ? d.today.input + d.today.cache_read + d.today.cache_write + d.today.output : 0;
-      if (!wins.length) {
-        const hint = p.key === 'claude' ? ` <span class="wrapok">${T('설정의 「연결 상태」에서 연결할 수 있어요.')}</span>` : '';
+      if (!wins.length && p.noLimits) {
+        body = `<div class="row sm" style="margin-top:.5em"><span>${T('오늘')}</span><b>${fmtTokens(today)}</b></div><div class="mut sm wrapok" style="margin-top:.3em">${d.limits_source === 'local' ? '' : T('{0}는 한도를 기록에 남기지 않아 토큰만 보여 줘요.', p.name) + (invoke && !WIDGET ? ` <button class="go-opt" data-go="agq-opts">${T('한도 보기 켜는 곳으로 가기')}</button>` : invoke ? ' ' + T('설정의 「연결 상태」에서 한도 보기를 켤 수 있어요.') : '')}</div>`;
+      } else if (!wins.length) {
+        const hint = p.key !== 'claude' ? '' : invoke && !WIDGET ? ` <button class="go-opt" data-go="connect">${T('연결 상태 열기')}</button>` : ` <span class="wrapok">${T('설정의 「연결 상태」에서 연결할 수 있어요.')}</span>`;
         body = `<div class="mut sm wrapok" style="margin-top:.4em">${T('한도 값이 아직 없어요. 오늘 {0} 토큰', fmtTokens(today))}${hint}</div>`;
       } else if (d.limits_observed_at) {
         body += `<div class="mut sm" style="margin-top:.35em">${T('{0} 기준 · 오늘 {1} 토큰', fmtAgo(now - d.limits_observed_at), fmtTokens(today))}</div>`;
+      }
+      // 모델별 한도는 선택 기능을 켜야 온다. 꺼져 있으면 켜는 곳으로 가는 길만 작게 둔다(앱의 대시보드에서만).
+      if (p.key === 'claude' && wins.length && d.limits_source !== 'direct' && invoke && !WIDGET) {
+        body += `<div class="mut sm wrapok" style="margin-top:.3em"><button class="go-opt" data-go="direct-opts">${T('모델별 한도는 선택 기능이에요. 켜는 곳으로 가기')}</button></div>`;
       }
       if (d.limits_note) body += `<div class="sm wrapok" style="margin-top:.3em;color:#ffd9a8">${esc(T(d.limits_note))}</div>`;
     }
@@ -181,23 +191,28 @@ function renderToday(data) {
   return { total, perMinute: recent };
 }
 
-// 최근 7일: 날마다 Claude·Codex를 쌓은 막대. 화면에 남긴 서비스만 더한다.
+// 최근 7일: 날마다 서비스별로 쌓은 막대. 화면에 남긴 서비스만 더한다.
 function renderWeek(days) {
   days = days || [];
-  const rows = days.map((d) => ({
-    start: d.start,
-    claude: shown('claude') ? d.claude : 0,
-    codex: shown('codex') ? d.codex : 0,
-    cost: (shown('claude') ? d.cost_claude || 0 : 0) + (shown('codex') ? d.cost_codex || 0 : 0),
-  }));
-  const max = Math.max(1, ...rows.map((r) => r.claude + r.codex));
+  const rows = days.map((d) => {
+    const parts = PROVIDERS.map((p) => (shown(p.key) ? d[p.key] || 0 : 0));
+    return {
+      start: d.start,
+      parts,
+      total: parts.reduce((x, y) => x + y, 0),
+      cost: PROVIDERS.reduce((n, p) => n + (shown(p.key) ? d['cost_' + p.key] || 0 : 0), 0),
+    };
+  });
+  const max = Math.max(1, ...rows.map((r) => r.total));
   $('wk-bars').innerHTML = rows.map((r, i) => {
     const day = new Date(r.start * 1000), last = i === rows.length - 1;
     const h = (n) => ((n / max) * 100).toFixed(1);
-    const tip = `${day.getMonth() + 1}/${day.getDate()} · ${fmtTokens(r.claude + r.codex)} · ${fmtCost(r.cost)}`;
-    return `<div class="wkc${last ? ' now' : ''}" title="${esc(tip)}"><div class="wkb"><i style="height:${h(r.codex)}%;background:#6fe3b8"></i><i style="height:${h(r.claude)}%;background:#ffa37d"></i></div><span>${last ? T('오늘') : DAYS[day.getDay()]}</span></div>`;
+    const tip = `${day.getMonth() + 1}/${day.getDate()} · ${fmtTokens(r.total)} · ${fmtCost(r.cost)}`;
+    // 위에서부터 마지막 서비스 → 첫 서비스 순으로 쌓는다(Claude가 맨 아래).
+    const bars = PROVIDERS.map((p, k) => (r.parts[k] > 0 ? `<i style="height:${h(r.parts[k])}%;background:${p.color}"></i>` : '')).reverse().join('');
+    return `<div class="wkc${last ? ' now' : ''}" title="${esc(tip)}"><div class="wkb">${bars}</div><span>${last ? T('오늘') : DAYS[day.getDay()]}</span></div>`;
   }).join('');
-  const sum = rows.reduce((a, r) => a + r.claude + r.codex, 0), cost = rows.reduce((a, r) => a + r.cost, 0);
+  const sum = rows.reduce((a, r) => a + r.total, 0), cost = rows.reduce((a, r) => a + r.cost, 0);
   $('wk-sum').textContent = `${T('7일 {0}', fmtTokens(sum))} · ${T('API 환산 {0}', fmtCost(cost))}`;
   $('wk-sum').title = T('구독료가 아니에요. 같은 양을 API로 썼다면 들었을 정가예요.');
 }
@@ -293,6 +308,10 @@ function renderSources(data) {
       : data.claude.primary || data.claude.secondary ? T('상태줄 · {0}', when(data.claude.limits_observed_at)) : T('상태줄 값 없음')],
     [T('Codex 토큰'), data.codex.found ? logs : T('기록 없음')],
     [T('Codex 한도'), data.codex.primary || data.codex.secondary ? T('세션 기록 · {0}', when(data.codex.limits_observed_at)) : T('값 없음')],
+    [T('Antigravity 토큰'), data.antigravity && data.antigravity.found ? logs : T('기록 없음')],
+    [T('Antigravity 한도'), data.antigravity && data.antigravity.limits_source === 'local'
+      ? (data.antigravity.limits_observed_at ? T('실행 중인 Antigravity · {0}', when(data.antigravity.limits_observed_at)) : T('Antigravity가 꺼져 있어 값 없음'))
+      : T('기록에 없어 표시하지 않아요')],
     [T('소진 예측'), T('지금까지 평균 속도로 추정')],
     [T('작업 중 세션'), T('최근 3분 안에 기록된 세션 수')],
     [T('API 환산 비용'), T('구독료 아님 · API 정가 기준 · 요금표 {0}', data.pricing_as_of || '–')],
@@ -302,9 +321,9 @@ function renderSources(data) {
 }
 
 function renderProjects(projects, total) {
-  // 프로젝트 값은 Claude·Codex로만 나뉜다. 둘 중 하나만 골랐으면 그 서비스가 태운 양으로 다시 줄 세운다(캐시 비중은 서비스별로 나눌 수 없어 숨긴다).
-  const keys = ['claude', 'codex'].filter(shown);
-  const one = keys.length < 2;
+  // 프로젝트 값은 서비스별로 나뉜다. 일부만 골랐으면 고른 서비스가 태운 양으로 다시 줄 세운다(캐시 비중은 서비스별로 나눌 수 없어 숨긴다).
+  const keys = PROVIDERS.map((p) => p.key).filter(shown);
+  const one = keys.length < PROVIDERS.length;
   if (one) {
     projects = projects
       .map((p) => ({ ...p, total: keys.reduce((n, k) => n + (p[k] || 0), 0), cache: 0 }))
@@ -320,7 +339,7 @@ function renderProjects(projects, total) {
   const max = top[0].total || 1;
   $('projs').innerHTML = top.map((p) => {
     const share = total ? Math.round((p.total / total) * 100) : 0;
-    const color = p.codex > p.claude ? '#6fe3b8' : '#ffa37d';
+    const color = PROVIDERS.reduce((best, q) => ((p[q.key] || 0) > (p[best.key] || 0) ? q : best), PROVIDERS[0]).color;
     return `<div class="proj"><span>${esc(p.name)}</span><b>${fmtTokens(p.total)} · ${share}%</b><div class="bar"><i style="width:${((p.total / max) * 100).toFixed(1)}%;background:${color}"></i></div></div>`;
   }).join('');
   const all = projects.reduce((a, p) => a + p.total, 0), cache = projects.reduce((a, p) => a + p.cache, 0);
@@ -365,7 +384,7 @@ function renderPreview() {
 let connectStatus = null;
 async function loadConnect() {
   try {
-    connectStatus = invoke ? await invoke('get_connect_status') : { claude_logs: true, codex_logs: true, claude_limits: 'not_connected', claude_limits_seen: false, node: true, claude_dir: '~/.claude/projects', codex_dir: '~/.codex/sessions', claude_custom: false, codex_custom: false };
+    connectStatus = invoke ? await invoke('get_connect_status') : { claude_logs: true, codex_logs: true, antigravity_logs: false, antigravity_dir: '~/.gemini/antigravity/conversations', claude_limits: 'not_connected', claude_limits_seen: false, node: true, claude_dir: '~/.claude/projects', codex_dir: '~/.codex/sessions', claude_custom: false, codex_custom: false };
   } catch (e) {
     connectStatus = null;
   }
@@ -387,12 +406,14 @@ function renderConnect(message) {
   $('cn-list').innerHTML = [
     row(st.claude_logs ? 'ok' : '', T('Claude 토큰'), st.claude_logs ? T('준비 없이 읽어요. Claude Code가 남긴 세션 기록에서 가져와요.') : T('Claude Code를 쓰면 여기에 표시돼요.')),
     row(st.codex_logs ? 'ok' : '', T('Codex 토큰과 한도'), st.codex_logs ? T('준비 없이 읽어요. Codex가 남긴 세션 기록에서 가져와요.') : T('Codex를 쓰면 여기에 표시돼요.')),
+    row(st.antigravity_logs ? 'ok' : '', T('Antigravity 토큰'), st.antigravity_logs ? T('준비 없이 읽어요. Antigravity가 남긴 대화 기록에서 가져와요. 한도는 기록에 없어 보여 주지 않아요.') : T('Antigravity를 쓰면 여기에 표시돼요.')),
     limRow,
   ].join('');
   // 기록 폴더: 읽고 있는 위치와 직접 고르기·기본으로 되돌리기
   const dirRow = (key, name, dir, custom, found) => `<div class="row sm" style="gap:.5em;justify-content:flex-start;flex-wrap:wrap;margin-top:.35em"><span style="min-width:3.6em">${name}</span><span class="mut wrapok" style="flex:1;min-width:8em">${esc(dir || '')}${found ? '' : ' · ' + esc(T('찾지 못함'))}</span>`
     + (invoke ? `<button class="pill pick-dir" data-k="${key}" style="font-size:.85em;padding:.15em .7em">${T('고르기')}</button>` + (custom ? `<button class="pill reset-dir" data-k="${key}" style="font-size:.85em;padding:.15em .7em">${T('기본으로')}</button>` : '') : '') + '</div>';
-  $('cn-dirs').innerHTML = `<div class="sm" style="font-weight:600">${T('기록 폴더')}</div>` + dirRow('claude', 'Claude', st.claude_dir, st.claude_custom, st.claude_logs) + dirRow('codex', 'Codex', st.codex_dir, st.codex_custom, st.codex_logs);
+  $('cn-dirs').innerHTML = `<div class="sm" style="font-weight:600">${T('기록 폴더')}</div>` + dirRow('claude', 'Claude', st.claude_dir, st.claude_custom, st.claude_logs) + dirRow('codex', 'Codex', st.codex_dir, st.codex_custom, st.codex_logs)
+    + `<div class="row sm" style="gap:.5em;justify-content:flex-start;flex-wrap:wrap;margin-top:.35em"><span style="min-width:3.6em">Antigravity</span><span class="mut wrapok" style="flex:1;min-width:8em">${esc(st.antigravity_dir || '')}${st.antigravity_logs ? '' : ' · ' + esc(T('찾지 못함'))}</span></div>`;
   const btn = $('cn-btn');
   const can = lim === 'connected' || (lim === 'not_connected' && st.node);
   btn.style.display = can ? '' : 'none';
@@ -414,6 +435,26 @@ function setConnect(on) {
   $('cn-open').setAttribute('aria-expanded', String(on));
 }
 window.setConnect = setConnect;
+// 카드의 안내를 누르면 「연결 상태」 판을 열고 그 항목까지 내려가 잠깐 강조한다.
+function goOpt(id) {
+  setConnect(true);
+  const el = $(id);
+  if (!el || id === 'connect') return;
+  const show = () => el.scrollIntoView({ block: 'center' });
+  // 판 내용(연결 줄, 기록 폴더)이 채워진 뒤에 위치가 정해지므로 조금 기다렸다가 내려가고, 늦게 채워질 때를 위해 한 번 더 맞춘다.
+  setTimeout(() => {
+    show();
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 2500);
+    const first = el.querySelector('input:not(:disabled)');
+    if (first) first.focus({ preventScroll: true });
+  }, 300);
+  setTimeout(show, 900);
+}
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('.go-opt');
+  if (go) { e.stopPropagation(); goOpt(go.dataset.go); }
+});
 async function toggleClaudeConnect() {
   const on = $('cn-btn').dataset.on === '1';
   if (!invoke) {
@@ -543,7 +584,7 @@ function render(data) {
       : T('{0} {1} 한도가 {2} 뒤 초기화돼요', next.provider.name, next.label, fmtLeft(next.win.resets_at - now));
   $('upd').textContent = T('{0} 갱신', fmtAgo(now - data.generated_at));
 
-  const agents = (data.agents.claude || 0) + (data.agents.codex || 0);
+  const agents = PROVIDERS.reduce((n, p) => n + (data.agents[p.key] || 0), 0);
   $('agents').textContent = agents ? T('세션 {0}개 작업 중', agents) : T('쉬는 중');
   $('agdot').style.cssText = agents ? '' : 'background:#9aa0b4;box-shadow:none';
 
@@ -583,7 +624,7 @@ function renderMini(wins, total, perMinute, data) {
   const names = [...document.querySelectorAll('#m-bars>div>span')];
   $('m-bars').style.removeProperty('--lw');
   if (names.length) $('m-bars').style.setProperty('--lw', Math.ceil(Math.max(...names.map((e) => e.scrollWidth))) + 'px');
-  const days = has('week') && data && data.daily ? data.daily.map((d) => (shown('claude') ? d.claude : 0) + (shown('codex') ? d.codex : 0)) : [];
+  const days = has('week') && data && data.daily ? data.daily.map((d) => PROVIDERS.reduce((n, p) => n + (shown(p.key) ? d[p.key] || 0 : 0), 0)) : [];
   const max = Math.max(1, ...days);
   $('m-week').innerHTML = days.map((n) => `<i style="height:${Math.max(4, (n / max) * 100).toFixed(0)}%"></i>`).join('');
   $('m-pace').textContent = has('pace') ? $('pace-main').textContent : '';
@@ -679,6 +720,29 @@ if (invoke && !WIDGET) {
     } catch (e) {
       box.checked = !want;
       $('direct-msg').textContent = String(e);
+    }
+    sync();
+  });
+  sync();
+}
+// 선택 기능: Antigravity 한도 보기(기본 꺼짐). 안내에 「이해했어요」를 체크해야 켤 수 있다. 앱에서만 보인다.
+if (invoke && !WIDGET) {
+  const box = $('agq-on'), ack = $('agq-ack');
+  $('agq-opts').style.display = '';
+  const sync = () => { box.disabled = !box.checked && !ack.checked; };
+  invoke('get_antigravity_quota').then((on) => { box.checked = !!on; ack.checked = !!on; sync(); }).catch(() => {});
+  ack.addEventListener('change', sync);
+  box.addEventListener('change', async () => {
+    const want = box.checked;
+    if (want && !ack.checked) { box.checked = false; return; }
+    box.disabled = true;
+    try {
+      box.checked = !!(await invoke('set_antigravity_quota', { on: want }));
+      $('agq-msg').textContent = box.checked ? T('켰어요. 곧 새 값으로 바뀌어요.') : T('껐어요.');
+      refresh();
+    } catch (e) {
+      box.checked = !want;
+      $('agq-msg').textContent = String(e);
     }
     sync();
   });
@@ -963,7 +1027,35 @@ if (invoke && !WIDGET) {
       tip.title = T('지금 판은 {0}이에요. 누르면 내려받는 페이지가 열려요.', info.current);
     }
     box.checked = !!(info && info.on);
+    notifyUpdate(ready, url ? info.newer : null);
   };
+  // 새 판 알림(기본 꺼짐): 판마다 한 번. 처음에 「나왔어요」로 알렸더라도 받아 두면 한 번 더 알린다.
+  const nbox = $('update-alerts');
+  let updateAlertsOn = false, sending = null;
+  try { updateAlertsOn = localStorage.getItem('tw-update-alerts') === '1'; } catch (e) {}
+  function notifyUpdate(readyV, newerV) {
+    const v = readyV || newerV;
+    if (!updateAlertsOn || !v) return;
+    let prev = null;
+    try { prev = JSON.parse(localStorage.getItem('tw-update-alerted') || 'null'); } catch (e) {}
+    if (prev && prev.v === v && (prev.ready || !readyV)) return;
+    // 보내는 중에는 겹쳐 보내지 않고, 실제로 보낸 뒤에만 「알렸음」으로 적는다(실패하면 다음 확인 때 다시 알린다).
+    const key = v + (readyV ? ':r' : ':n');
+    if (sending === key) return;
+    sending = key;
+    invoke('notify', readyV
+      ? { title: T('DeskDusk 새 판 {0} 준비 완료', v), body: T('다시 시작하거나 종료하면 새 판으로 바뀌어요.') }
+      : { title: T('DeskDusk 새 판 {0} 나왔어요', v), body: T('대시보드나 메뉴바 메뉴에서 받을 수 있어요.') })
+      .then(() => { try { localStorage.setItem('tw-update-alerted', JSON.stringify({ v, ready: !!readyV })); } catch (e) {} })
+      .catch(() => {})
+      .then(() => { if (sending === key) sending = null; });
+  }
+  nbox.checked = updateAlertsOn;
+  nbox.addEventListener('change', () => {
+    updateAlertsOn = nbox.checked;
+    try { localStorage.setItem('tw-update-alerts', updateAlertsOn ? '1' : '0'); } catch (e) {}
+    if (updateAlertsOn) invoke('get_update').then(window.__twUpdate).catch(() => {});
+  });
   tip.addEventListener('click', () => {
     if (ready) invoke('install_update').catch(() => {});
     else if (url) invoke('open_release', { url }).catch(() => {});

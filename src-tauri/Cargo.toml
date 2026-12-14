@@ -1,6 +1,6 @@
 [package]
 name = "deskdusk"
-version = "1.0.2"
+version = "1.1.0"
 edition = "2021"
 
 [lib]
@@ -19,3 +19,5 @@ dirs = "5"
 tauri-plugin-notification = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-dialog = "2"
+# Antigravity 대화 기록(SQLite) 읽기. 윈도우에도 같은 판이 들어가도록 SQLite를 함께 묶는다.
+rusqlite = { version = "0.44", features = ["bundled"] }

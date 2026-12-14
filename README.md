@@ -27,8 +27,8 @@ Screenshots use sample numbers and project names.
 
 Get it from the [releases page](../../releases/latest).
 
-- **macOS (Apple Silicon and Intel)**: open `DeskDusk-1.0.2-universal.dmg`, drag DeskDusk into Applications, and open it from there (running it straight from the dmg shows a reminder). The file is notarized by Apple, so it opens right away.
-- **Windows (x64)**: run `DeskDusk_1.0.2_x64-setup.exe`. It is not code-signed, so if SmartScreen warns you, choose "More info → Run anyway". It was installed and run on a clean Windows install, but has not been tested much on PCs with real usage.
+- **macOS (Apple Silicon and Intel)**: open `DeskDusk-1.1.0-universal.dmg`, drag DeskDusk into Applications, and open it from there (running it straight from the dmg shows a reminder). The file is notarized by Apple, so it opens right away.
+- **Windows (x64)**: run `DeskDusk_1.1.0_x64-setup.exe`. It is not code-signed, so if SmartScreen warns you, choose "More info → Run anyway". It was installed and run on a clean Windows install, but has not been tested much on PCs with real usage.
 
 On first launch one widget floats above your windows; use the menu bar (tray on Windows) icon to open the dashboard and toggle widgets.
 
@@ -70,7 +70,7 @@ Claude limits need a connection because Claude Code does not write them to its l
 - **Limit alerts** — a notification when a limit passes 80% and 95%. Off by default; turn it on in Settings.
 - **Korean and English** — switch in Settings. The first launch follows the system language.
 - **Launch at login** — off by default. When enabled, it starts in the menu bar without opening the window.
-- **Automatic updates** — once a day DeskDusk checks GitHub, downloads a new version, and installs it when you click "Restart to update" in the dashboard or menu bar menu, or when you quit. Downloads are installed only after their signature is verified with the public key built into the app. Only the app version is sent; turn it off in Settings. This works from 1.0.1 on; earlier versions need one manual download.
+- **Automatic updates** — once a day DeskDusk checks GitHub, downloads a new version, and installs it when you click "Restart to update" in the dashboard or menu bar menu, or when you quit. Downloads are installed only after their signature is verified with the public key built into the app. Only the app version is sent; turn it off in Settings. This works from 1.0.1 on; earlier versions need one manual download. Turn on "New version alerts" under Notifications (off by default) to get one system notification per version when an update is ready.
 
 ## How the scene changes
 
@@ -127,6 +127,16 @@ The status line bridge only updates when you use Claude Code in a terminal, and 
 - You need to have signed in to Claude Code (`claude`) in a terminal once.
 - This is not an officially documented endpoint and may change or stop working at any time.
 
+### Show Antigravity limits (opt-in, off by default, read the warning)
+
+Antigravity writes token usage to its conversation logs but does not write its limits to any file. Turning on Settings → Connections → Show Antigravity limits asks the Antigravity app running on this computer for the remaining limits over a local address (`127.0.0.1`), once a minute.
+
+- Requests never leave this computer. Your Google sign-in is not read.
+- Only the local connection details Antigravity writes while running (the port and session value in `~/.gemini/antigravity/daemon/hub_<pid>.json`) are used for the request. They are not stored or logged.
+- Only the quota summary is requested. Calls that also return your account name or email are not used.
+- **Caution**: this is not a method Google has published or documented. The Antigravity terms neither allow nor prohibit this kind of use (checked 2026-12-11). It can stop working with any update. Turn it on at your own risk.
+- No values are available while Antigravity is closed. Checked on Antigravity 2.39.
+
 ## Build and run
 
 You need Node.js and Rust, plus the Xcode command line tools on macOS, or the Visual Studio C++ build tools and WebView2 on Windows.
@@ -174,7 +184,7 @@ Serve the `src` folder with any static server to see the UI with sample data. Ad
 ## Known limitations
 
 - The Windows installer is built and smoke-tested on GitHub's Windows runner (`.github/workflows/windows-build.yml`): it installs, starts, and shows the widget and tray icon. It has not been tested much on PCs with real usage.
-- Only Claude Code and Codex are supported.
+- Claude Code and Codex are fully supported. Antigravity shows tokens only by default, because it does not write its limits to local files. Limits appear only when you turn on the opt-in "Show Antigravity limits".
 - Logs are read from the default folders (`~/.claude`, `~/.codex`). If you moved a config folder, choose it under Settings → Connections → Log folders. Usage from other computers, the web apps, or WSL is not counted.
 - The first read can take a few seconds (about 4 seconds for 2.6 GB of logs from the last 7 days). After that only new lines are read.
 - "Active sessions" counts log files written in the last 3 minutes, which can differ from what is really running.

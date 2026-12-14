@@ -2,6 +2,7 @@
 //! - Codex: ~/.codex/sessions/**/*.jsonl 의 token_count 이벤트(한도·토큰)
 //! - Claude Code: ~/.claude/projects/**/*.jsonl 의 message.usage(토큰)
 //! - Claude 한도 %: 상태줄 연결이 저장한 ~/.deskdusk/claude-limits.json 이 있을 때만
+//! - Antigravity: ~/.gemini/antigravity/conversations/*.db 의 단계별 사용량(토큰만, 한도는 파일에 없다)
 //!
 //! 로그는 뒤에 덧붙는 파일이라, 파일마다 읽은 위치를 기억해 새로 붙은 줄만 다시 읽는다.
 
@@ -70,7 +71,7 @@ pub struct Provider {
     pub limits_observed_at: Option<i64>,
     /// 모델별 주간 한도 등 그 밖의 창
     pub more: Vec<LimitWindow>,
-    /// 한도 값을 어디서 받았는지: "direct"(서버 직접 조회) 또는 없음(로컬 기록)
+    /// 한도 값을 어디서 받았는지: "direct"(서버 직접 조회), "local"(실행 중인 앱에 로컬로 물음) 또는 없음(로컬 기록)
     pub limits_source: Option<String>,
     /// 한도 값에 붙일 안내(직접 조회가 실패했을 때 등)
     pub limits_note: Option<String>,
@@ -83,6 +84,7 @@ pub struct Provider {
 pub struct Agents {
     pub claude: u32,
     pub codex: u32,
+    pub antigravity: u32,
 }
 
 /// 오늘 프로젝트(작업 폴더)별로 태운 토큰
@@ -93,6 +95,7 @@ pub struct ProjectUse {
     pub cache: u64,
     pub claude: u64,
     pub codex: u64,
+    pub antigravity: u64,
 }
 
 /// 하루 치 사용량
@@ -102,9 +105,11 @@ pub struct DayUse {
     pub start: i64,
     pub claude: u64,
     pub codex: u64,
+    pub antigravity: u64,
     /// 추정 비용(달러)
     pub cost_claude: f64,
     pub cost_codex: f64,
+    pub cost_antigravity: f64,
 }
 
 #[derive(Serialize, Default, Debug)]
@@ -112,6 +117,7 @@ pub struct Usage {
     pub generated_at: i64,
     pub codex: Provider,
     pub claude: Provider,
+    pub antigravity: Provider,
     /// 최근 60분의 분당 토큰 합계(오래된 것부터)
     pub rhythm: Vec<u64>,
     pub agents: Agents,
@@ -129,6 +135,7 @@ pub struct Usage {
 enum Kind {
     Claude,
     Codex,
+    Antigravity,
 }
 
 struct Event {
@@ -267,6 +274,8 @@ fn update_file(path: &Path, kind: Kind, st: &mut FileState) {
         match kind {
             Kind::Claude => claude_line(line, st),
             Kind::Codex => codex_line(line, st),
+            // Antigravity는 줄 기록이 아니라 SQLite라 antigravity 모듈이 읽는다.
+            Kind::Antigravity => {}
         }
     }
 }
@@ -395,6 +404,10 @@ impl Acc {
                 d.codex += total;
                 d.cost_codex += cost;
             }
+            Kind::Antigravity => {
+                d.antigravity += total;
+                d.cost_antigravity += cost;
+            }
         }
         if e.ts < self.start {
             return;
@@ -411,6 +424,7 @@ impl Acc {
         match kind {
             Kind::Claude => pj.claude += total,
             Kind::Codex => pj.codex += total,
+            Kind::Antigravity => pj.antigravity += total,
         }
     }
 }
@@ -471,6 +485,29 @@ fn collect_kind(kind: Kind, dir: PathBuf, acc: &mut Acc, states: &mut HashMap<Pa
     (p, active)
 }
 
+/// Antigravity의 대화 기록(SQLite)에서 토큰을 모은다. 한도 값은 파일에 없어 비워 둔다.
+fn collect_antigravity(home: &Path, acc: &mut Acc, unpriced: &mut BTreeSet<String>) -> (Provider, u32) {
+    let got = crate::antigravity::collect_at(home, acc.hist_start);
+    let mut p = Provider { found: got.found, ..Default::default() };
+    let mut seen: HashSet<&str> = HashSet::new();
+    for g in &got.gens {
+        if let Some(id) = &g.response_id {
+            if !seen.insert(id.as_str()) {
+                continue;
+            }
+        }
+        let e = Event {
+            ts: g.ts,
+            tokens: g.tokens(),
+            key: None,
+            project: if g.workspace.is_empty() { "알 수 없음".to_string() } else { project_name(&g.workspace) },
+            price: price_of(&g.model, unpriced),
+        };
+        acc.add(&e, Kind::Antigravity, &mut p);
+    }
+    (p, got.active)
+}
+
 /// 상태줄 연결이 저장한 Claude 한도 값(있을 때만).
 /// 형식: {"observed_at":초,"five_hour":{"used_percentage":..,"resets_at":초},"seven_day":{...}}
 fn read_claude_bridge(home: &Path, p: &mut Provider) {
@@ -505,6 +542,18 @@ fn collect_at(home: &Path, now: i64, start: i64, states: &mut HashMap<PathBuf, F
     let (codex, codex_active) = collect_kind(Kind::Codex, crate::paths::logs_at(home, crate::paths::Tool::Codex), &mut acc, states, &mut unpriced);
     let (mut claude, claude_active) = collect_kind(Kind::Claude, crate::paths::logs_at(home, crate::paths::Tool::Claude), &mut acc, states, &mut unpriced);
     read_claude_bridge(home, &mut claude);
+    let (mut antigravity, antigravity_active) = collect_antigravity(home, &mut acc, &mut unpriced);
+    // 선택 기능(기본 꺼짐, 안내에 동의해야 켜짐): 실행 중인 Antigravity에 이 컴퓨터 안에서 물은 한도.
+    if let Some((limits, note)) = crate::antigravity_quota::current(home, now) {
+        antigravity.limits_source = Some("local".into());
+        antigravity.limits_note = note;
+        if let Some(l) = limits {
+            antigravity.primary = l.primary;
+            antigravity.secondary = l.secondary;
+            antigravity.more = l.more;
+            antigravity.limits_observed_at = Some(l.observed_at);
+        }
+    }
     // 선택 기능(기본 꺼짐, 경고에 동의해야 켜짐): 서버에 직접 물은 값이 있으면 그것을 쓴다.
     if let Some((limits, note)) = crate::claude_api::current(home, now) {
         claude.limits_source = Some("direct".into());
@@ -525,8 +574,9 @@ fn collect_at(home: &Path, now: i64, start: i64, states: &mut HashMap<PathBuf, F
         generated_at: now,
         codex,
         claude,
+        antigravity,
         rhythm: acc.rhythm,
-        agents: Agents { claude: claude_active, codex: codex_active },
+        agents: Agents { claude: claude_active, codex: codex_active, antigravity: antigravity_active },
         projects,
         daily: acc.days,
         unpriced: unpriced.into_iter().collect(),
@@ -598,6 +648,62 @@ mod tests {
     const C1: &str = ".claude/projects/p1/a.jsonl";
     const C2: &str = ".claude/projects/p1/b.jsonl";
     const X1: &str = ".codex/sessions/2026/11/10/rollout-a.jsonl";
+
+    #[test]
+    fn antigravity_토큰을_날짜_프로젝트_리듬에_더하고_한도는_비운다() {
+        use crate::antigravity::fixture::*;
+        let h = Home::new();
+        let n = now();
+        let root = h.0.join(".gemini").join("antigravity");
+        let id = "0a1b2c3d-0000-0000-0000-00000000000a";
+        let (u1, u2) = (usage_pb(1000, 50, 20, 300, "r1"), usage_pb(400, 30, 0, 0, "r2"));
+        // 같은 응답(r1)이 단계에 두 번 적혀도 한 번만 센다. 사흘 전 기록(r2)은 오늘 합계에 넣지 않는다.
+        make_conversation(
+            &root.join("conversations").join(format!("{id}.db")),
+            &[step_pb((n - 60) as u64, Some(&u1)), step_pb((n - 50) as u64, Some(&u1)), step_pb((n - 3 * DAY) as u64, Some(&u2))],
+            &[gen_pb(&u1, "gemini-4-hydrogen"), gen_pb(&u2, "gemini-4-hydrogen")],
+        );
+        let s = rusqlite::Connection::open(root.join("conversation_summaries.db")).unwrap();
+        s.execute_batch("create table conversation_summaries (conversation_id text, workspace_uris text not null)").unwrap();
+        s.execute("insert into conversation_summaries values (?1, ?2)", rusqlite::params![id, "file:///Users/demo/sketchPad"]).unwrap();
+        drop(s);
+        h.append(C1, &claude("m1", n - 30, "/Users/demo/sketchPad", (10, 0, 0, 5)));
+
+        let u = run(&h, &mut HashMap::new());
+        assert!(u.antigravity.found);
+        assert!(u.antigravity.primary.is_none() && u.antigravity.secondary.is_none(), "한도는 파일에 없다");
+        assert_eq!((u.antigravity.today.input, u.antigravity.today.output, u.antigravity.today.cache_write, u.antigravity.today.cache_read), (1000, 50, 20, 300));
+        assert_eq!(u.agents.antigravity, 1);
+        let pj = u.projects.iter().find(|p| p.name == "sketchPad").unwrap();
+        assert_eq!((pj.antigravity, pj.claude, pj.total), (1370, 15, 1385));
+        assert_eq!(u.daily.last().unwrap().antigravity, 1370);
+        assert_eq!(u.daily.iter().map(|d| d.antigravity).sum::<u64>(), 1800);
+        assert_eq!(u.rhythm.iter().sum::<u64>(), 1385);
+        // 요금표에 없는 모델은 비용에서 빠지고 이름이 남는다.
+        assert_eq!(u.antigravity.cost_today, 0.0);
+        assert!(u.unpriced.contains(&"gemini-4-hydrogen".to_string()));
+    }
+
+    /// 점검용: DESKDUSK_REAL_USAGE가 있으면 이 컴퓨터의 실제 기록을 읽어 Antigravity 값만 출력한다(프로젝트 이름은 내보내지 않는다).
+    #[test]
+    fn 점검용_실제_antigravity_기록_읽기() {
+        if std::env::var_os("DESKDUSK_REAL_USAGE").is_none() {
+            return;
+        }
+        let u = collect();
+        println!("found={} today={:?} cost={} active={}", u.antigravity.found, u.antigravity.today, u.antigravity.cost_today, u.agents.antigravity);
+        println!("daily={:?}", u.daily.iter().map(|d| d.antigravity).collect::<Vec<_>>());
+        println!("projects_with_antigravity={} unpriced={:?}", u.projects.iter().filter(|p| p.antigravity > 0).count(), u.unpriced);
+    }
+
+    #[test]
+    fn antigravity_폴더가_없으면_없음으로_둔다() {
+        let h = Home::new();
+        let u = run(&h, &mut HashMap::new());
+        assert!(!u.antigravity.found);
+        assert_eq!(u.agents.antigravity, 0);
+        assert_eq!(u.antigravity.today.total(), 0);
+    }
 
     #[test]
     fn 프로젝트_이름_규칙() {

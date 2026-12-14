@@ -100,7 +100,7 @@ pub fn due(s: &State, now: i64) -> bool {
 
 fn request() -> Result<(u16, String), String> {
     let mut cmd = Command::new("curl");
-    cmd.args(["-sS", "--max-time", "12", "-w", "\n%{http_code}", "-H", "Accept: application/vnd.github+json", "-A", &format!("DeskDusk/{}", env!("CARGO_PKG_VERSION")), API])
+    cmd.args(["-q", "-sS", "--max-time", "12", "--proto", "=https", "-w", "\n%{http_code}", "-H", "Accept: application/vnd.github+json", "-A", &format!("DeskDusk/{}", env!("CARGO_PKG_VERSION")), API])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null());

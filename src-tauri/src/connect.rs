@@ -21,6 +21,8 @@ pub struct Status {
     pub claude_logs: bool,
     /// Codex 기록 폴더가 있는지
     pub codex_logs: bool,
+    /// Antigravity 대화 기록 폴더가 있는지
+    pub antigravity_logs: bool,
     /// "connected" | "not_connected" | "other_statusline" | "no_claude"
     pub claude_limits: String,
     /// 연결한 뒤 실제로 값을 받은 적이 있는지
@@ -30,6 +32,7 @@ pub struct Status {
     /// 읽고 있는 기록 폴더(화면 표시용, 홈 폴더는 ~)
     pub claude_dir: String,
     pub codex_dir: String,
+    pub antigravity_dir: String,
     /// 사용자가 기록 폴더를 직접 골랐는지
     pub claude_custom: bool,
     pub codex_custom: bool,
@@ -118,8 +121,10 @@ pub fn status_at(home: &Path) -> Status {
     Status {
         claude_logs: paths::logs_at(home, Tool::Claude).is_dir(),
         codex_logs: paths::logs_at(home, Tool::Codex).is_dir(),
+        antigravity_logs: crate::antigravity::found_at(home),
         claude_dir: paths::display(home, &paths::logs_at(home, Tool::Claude)),
         codex_dir: paths::display(home, &paths::logs_at(home, Tool::Codex)),
+        antigravity_dir: paths::display(home, &crate::antigravity::main_dir_at(home)),
         claude_custom: paths::chosen_at(home, Tool::Claude).is_some(),
         codex_custom: paths::chosen_at(home, Tool::Codex).is_some(),
         claude_limits: claude_limits.to_string(),
